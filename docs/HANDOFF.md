@@ -72,3 +72,11 @@ node tools/preview.mjs --lan
 ## 已知限制與下一步
 - **下一步**：由常駐窗口「**GH 發布員**」單線排隊執行 `gh repo create before-after-wipe --public`、推送 `main`、啟用 GitHub Pages（`main` `/`）、驗收正式站、投遞 `directory-queue` 並刷新 Local 清單。
 - 舊版不支援 `MediaRecorder` 的瀏覽器將自動停用影片按鈕並引導改用 GIF 或 PNG；若桌面 Chrome 只支援 `video/webm`，按鈕將誠實標註 `(WebM)`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T13:53:29.693Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/before-after-wipe（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/before-after-wipe/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs before-after-wipe --sync --queue` 投遞至 `webApps` 待合批收錄。
