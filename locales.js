@@ -79,7 +79,8 @@ const messages = {
     "imageLoadFailed": "Could not read that image.",
     "swapped": "Swapped Before and After",
     "resetDone": "Reset to sample",
-    "helpIntro": "Upload two photos to compare them with an interactive wipe slider, then export a watermark-free animated GIF, video (MP4/WebM when supported), or PNG entirely on your device."
+    "helpIntro": "Upload two photos to compare them with an interactive wipe slider, then export a watermark-free animated GIF, video (MP4/WebM when supported), or PNG entirely on your device.",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -159,7 +160,8 @@ const messages = {
     "imageLoadFailed": "無法讀取這張圖片。",
     "swapped": "已對調前後圖片",
     "resetDone": "已重設為範例",
-    "helpIntro": "上傳兩張圖片即可用互動滑桿比較前後差異，並在本機直接匯出無浮水印的動態 GIF、影片（依瀏覽器支援 MP4/WebM）或靜態 PNG，零上傳保護隱私。"
+    "helpIntro": "上傳兩張圖片即可用互動滑桿比較前後差異，並在本機直接匯出無浮水印的動態 GIF、影片（依瀏覽器支援 MP4/WebM）或靜態 PNG，零上傳保護隱私。",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -239,7 +241,8 @@ const messages = {
     "imageLoadFailed": "无法读取此图片。",
     "swapped": "已对调前后图片",
     "resetDone": "已重置为示例",
-    "helpIntro": "上传两张图片即可用交互滑块对比差异，并在本地导出无水印的动态 GIF、视频（MP4/WebM）或 PNG。"
+    "helpIntro": "上传两张图片即可用交互滑块对比差异，并在本地导出无水印的动态 GIF、视频（MP4/WebM）或 PNG。",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -319,7 +322,8 @@ const messages = {
     "imageLoadFailed": "画像を読み込めませんでした。",
     "swapped": "前後を入れ替えました",
     "resetDone": "サンプルに戻しました",
-    "helpIntro": "2枚の画像をスライダーで比較し、透かしなしのアニメーション GIF・動画（MP4/WebM）・PNG を端末内だけで書き出せます。"
+    "helpIntro": "2枚の画像をスライダーで比較し、透かしなしのアニメーション GIF・動画（MP4/WebM）・PNG を端末内だけで書き出せます。",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -399,7 +403,8 @@ const messages = {
     "imageLoadFailed": "이미지를 읽을 수 없습니다.",
     "swapped": "전후 사진을 바꿨습니다",
     "resetDone": "예시로 초기화됨",
-    "helpIntro": "두 장의 사진을 슬라이더로 비교하고 워터마크 없는 GIF, 영상(MP4/WebM), PNG를 기기 안에서 바로 내보낼 수 있습니다."
+    "helpIntro": "두 장의 사진을 슬라이더로 비교하고 워터마크 없는 GIF, 영상(MP4/WebM), PNG를 기기 안에서 바로 내보낼 수 있습니다.",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -479,7 +484,8 @@ const messages = {
     "imageLoadFailed": "No se pudo leer la imagen.",
     "swapped": "Antes y después invertidos",
     "resetDone": "Ejemplo restaurado",
-    "helpIntro": "Sube dos fotos para compararlas con un deslizador y exporta GIF animado, video (MP4/WebM) o PNG sin marca de agua, todo en tu dispositivo."
+    "helpIntro": "Sube dos fotos para compararlas con un deslizador y exporta GIF animado, video (MP4/WebM) o PNG sin marca de agua, todo en tu dispositivo.",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -559,7 +565,8 @@ const messages = {
     "imageLoadFailed": "Não foi possível ler a imagem.",
     "swapped": "Antes e depois trocados",
     "resetDone": "Exemplo restaurado",
-    "helpIntro": "Envie duas fotos para comparar com controle deslizante e exporte GIF animado, vídeo (MP4/WebM) ou PNG sem marca d’água, tudo no dispositivo."
+    "helpIntro": "Envie duas fotos para comparar com controle deslizante e exporte GIF animado, vídeo (MP4/WebM) ou PNG sem marca d’água, tudo no dispositivo.",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -639,7 +646,8 @@ const messages = {
     "imageLoadFailed": "Impossible de lire l’image.",
     "swapped": "Avant et après inversés",
     "resetDone": "Exemple restauré",
-    "helpIntro": "Importez deux photos pour les comparer avec un curseur et exportez un GIF animé, une vidéo (MP4/WebM) ou un PNG sans filigrane, en local."
+    "helpIntro": "Importez deux photos pour les comparer avec un curseur et exportez un GIF animé, une vidéo (MP4/WebM) ou un PNG sans filigrane, en local.",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -719,7 +727,8 @@ const messages = {
     "imageLoadFailed": "Bild konnte nicht gelesen werden.",
     "swapped": "Vorher und Nachher getauscht",
     "resetDone": "Beispiel wiederhergestellt",
-    "helpIntro": "Lade zwei Bilder hoch, vergleiche sie per Schieberegler und exportiere animierte GIFs, Videos (MP4/WebM) oder PNGs ohne Wasserzeichen direkt lokal."
+    "helpIntro": "Lade zwei Bilder hoch, vergleiche sie per Schieberegler und exportiere animierte GIFs, Videos (MP4/WebM) oder PNGs ohne Wasserzeichen direkt lokal.",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -799,7 +808,8 @@ const messages = {
     "imageLoadFailed": "Impossibile leggere l’immagine.",
     "swapped": "Prima e dopo scambiati",
     "resetDone": "Esempio ripristinato",
-    "helpIntro": "Carica due foto per confrontarle con lo slider ed esporta GIF animate, video (MP4/WebM) o PNG senza filigrana direttamente sul dispositivo."
+    "helpIntro": "Carica due foto per confrontarle con lo slider ed esporta GIF animate, video (MP4/WebM) o PNG senza filigrana direttamente sul dispositivo.",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -879,7 +889,8 @@ const messages = {
     "imageLoadFailed": "Не удалось прочитать фото.",
     "swapped": "Фото поменялись местами",
     "resetDone": "Пример восстановлен",
-    "helpIntro": "Загрузите два фото, сравнивайте их ползунком и экспортируйте GIF, видео (MP4/WebM) или PNG без водяных знаков локально."
+    "helpIntro": "Загрузите два фото, сравнивайте их ползунком и экспортируйте GIF, видео (MP4/WebM) или PNG без водяных знаков локально.",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -959,7 +970,8 @@ const messages = {
     "imageLoadFailed": "Görsel okunamadı.",
     "swapped": "Önce ve sonra değiştirildi",
     "resetDone": "Örnek geri yüklendi",
-    "helpIntro": "İki fotoğrafı sürgüyle karşılaştırın ve filigransız GIF, video (MP4/WebM) veya PNG olarak cihazınızda dışa aktarın."
+    "helpIntro": "İki fotoğrafı sürgüyle karşılaştırın ve filigransız GIF, video (MP4/WebM) veya PNG olarak cihazınızda dışa aktarın.",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1039,7 +1051,8 @@ const messages = {
     "imageLoadFailed": "تعذّرت قراءة الصورة.",
     "swapped": "تم تبديل قبل وبعد",
     "resetDone": "تمت استعادة المثال",
-    "helpIntro": "ارفع صورتين للمقارنة بشريط سحب وصدّر ملف GIF متحركًا أو فيديو (MP4/WebM) أو PNG بلا علامة مائية محليًا بالكامل."
+    "helpIntro": "ارفع صورتين للمقارنة بشريط سحب وصدّر ملف GIF متحركًا أو فيديو (MP4/WebM) أو PNG بلا علامة مائية محليًا بالكامل.",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1119,7 +1132,8 @@ const messages = {
     "imageLoadFailed": "फ़ोटो नहीं पढ़ी जा सकी।",
     "swapped": "पहले और बाद बदले गए",
     "resetDone": "उदाहरण रीसेट हुआ",
-    "helpIntro": "दो फ़ोटो अपलोड करके स्लाइडर से तुलना करें और बिना वॉटरमार्क GIF, वीडियो (MP4/WebM) या PNG सीधे अपने डिवाइस पर बनाएं।"
+    "helpIntro": "दो फ़ोटो अपलोड करके स्लाइडर से तुलना करें और बिना वॉटरमार्क GIF, वीडियो (MP4/WebM) या PNG सीधे अपने डिवाइस पर बनाएं।",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1199,7 +1213,8 @@ const messages = {
     "imageLoadFailed": "ছবি পড়া যায়নি।",
     "swapped": "আগে ও পরে বদলানো হয়েছে",
     "resetDone": "নমুনা ফিরে এসেছে",
-    "helpIntro": "দুটি ছবি আপলোড করে স্লাইডার দিয়ে তুলনা করুন এবং ওয়াটারমার্ক ছাড়া GIF, ভিডিও (MP4/WebM) বা PNG লোকালি সেভ করুন।"
+    "helpIntro": "দুটি ছবি আপলোড করে স্লাইডার দিয়ে তুলনা করুন এবং ওয়াটারমার্ক ছাড়া GIF, ভিডিও (MP4/WebM) বা PNG লোকালি সেভ করুন।",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1279,7 +1294,8 @@ const messages = {
     "imageLoadFailed": "Gagal membaca gambar.",
     "swapped": "Posisi ditukar",
     "resetDone": "Contoh dipulihkan",
-    "helpIntro": "Unggah dua foto untuk dibandingkan dengan slider, lalu ekspor GIF animasi, video (MP4/WebM), atau PNG tanpa watermark secara lokal."
+    "helpIntro": "Unggah dua foto untuk dibandingkan dengan slider, lalu ekspor GIF animasi, video (MP4/WebM), atau PNG tanpa watermark secara lokal.",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1359,7 +1375,8 @@ const messages = {
     "imageLoadFailed": "Không đọc được ảnh.",
     "swapped": "Đã đổi chỗ trước và sau",
     "resetDone": "Đã khôi phục mẫu",
-    "helpIntro": "Tải lên hai ảnh để so sánh bằng thanh trượt và xuất GIF động, video (MP4/WebM) hoặc PNG không logo ngay trên thiết bị."
+    "helpIntro": "Tải lên hai ảnh để so sánh bằng thanh trượt và xuất GIF động, video (MP4/WebM) hoặc PNG không logo ngay trên thiết bị.",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1439,7 +1456,8 @@ const messages = {
     "imageLoadFailed": "ไม่สามารถอ่านรูปได้",
     "swapped": "สลับรูปก่อนและหลังแล้ว",
     "resetDone": "รีเซ็ตเป็นตัวอย่างแล้ว",
-    "helpIntro": "อัปโหลดรูปสองใบเพื่อเทียบด้วยแถบเลื่อน แล้วส่งออก GIF เคลื่อนไหว วิดีโอ (MP4/WebM) หรือ PNG แบบไม่มีลายน้ำได้ทันทีบนเครื่องของคุณ"
+    "helpIntro": "อัปโหลดรูปสองใบเพื่อเทียบด้วยแถบเลื่อน แล้วส่งออก GIF เคลื่อนไหว วิดีโอ (MP4/WebM) หรือ PNG แบบไม่มีลายน้ำได้ทันทีบนเครื่องของคุณ",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
