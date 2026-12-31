@@ -1,0 +1,4175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#141517">
+  <meta name="description" content="Before &amp; After Studio — compare two photos with an interactive wipe slider and export watermark-free animated GIF, video (MP4/WebM), or PNG entirely in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Before &amp; After Studio">
+  <meta property="og:description" content="Upload two photos to create an interactive before/after comparison slider and export watermark-free GIF, video, or PNG with zero upload.">
+  <title>Before &amp; After Studio</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #141517;
+  --surface: #1d1f23;
+  --surface-2: #26292e;
+  --surface-3: #30343b;
+  --line: #34383f;
+  --ink: #f1efe9;
+  --ink-muted: #b0b3ba;
+  --accent: #e9e4d8;
+  --accent-ink: #17181b;
+  --sage: #7fb29a;
+  --radius: 12px;
+  --radius-sm: 9px;
+  --tap-min: 44px;
+  --top-gap: 24px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(14px, 2.2svh, 24px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 12px; }
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+.shell {
+  width: min(100%, 1240px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.brand-group strong {
+  font-size: clamp(1rem, 1.8vw, 1.18rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.meta-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.byline {
+  user-select: text;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button, select, #offline {
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  padding: 6px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease, transform 90ms ease;
+}
+
+button:hover, select:hover, #offline:hover {
+  background: var(--surface-3);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 2px;
+}
+
+#language {
+  min-width: max(6.8rem, 108px);
+  max-width: 42vw;
+  font-size: 0.9rem;
+  padding-inline: 10px;
+}
+
+.icon-btn {
+  min-width: var(--tap-min);
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+/* Main workspace */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 14px;
+  align-items: start;
+}
+
+/* Stage */
+.stage-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.stage-wrap {
+  background: #0e0f11;
+  border: 1px solid #26292e;
+  border-radius: 14px;
+  padding: clamp(8px, 1.4vw, 14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(240px, 56vh, 610px);
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: min(60vh, 580px);
+  border-radius: 8px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.stage[data-mode="horizontal"] {
+  cursor: ns-resize;
+}
+
+.stage[data-mode="side"] {
+  cursor: default;
+}
+
+#previewCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: min(60vh, 580px);
+  width: auto;
+  height: auto;
+  background: #0e0f11;
+}
+
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 21, 23, 0.72);
+  border: 2px dashed var(--accent);
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+/* Divider handle */
+.slider-track {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 44px;
+  margin-left: -22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: ew-resize;
+  z-index: 2;
+}
+
+.slider-track .handle-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.handle-knob {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(20, 21, 23, 0.78);
+  border: 2px solid rgba(255, 255, 255, 0.94);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: transform 110ms ease;
+}
+
+.stage.dragging .handle-knob {
+  transform: scale(0.92);
+}
+
+.stage[data-mode="horizontal"] .slider-track {
+  inset-block: auto;
+  inset-inline: 0;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  margin-left: 0;
+  margin-top: -22px;
+  cursor: ns-resize;
+}
+
+.stage[data-mode="horizontal"] .slider-track .handle-line {
+  top: 50%;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.stage[data-mode="horizontal"] .handle-knob .icon {
+  transform: rotate(90deg);
+}
+
+.stage[data-mode="side"] .slider-track {
+  display: none;
+}
+
+/* Stage bottom bar */
+.stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sample-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  background: var(--surface);
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+}
+
+.pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.stage-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.readout {
+  min-width: 3.6ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn-compact {
+  min-height: 44px;
+  padding: 6px 12px;
+}
+
+.btn-primary {
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #f5f2ea;
+}
+
+.btn-secondary {
+  width: 100%;
+  background: var(--surface-3);
+  border-color: #424751;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.icon {
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Control panel */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.panel-block {
+  background: var(--surface);
+  border: 1px solid #282b31;
+  border-radius: var(--radius);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.block-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.text-btn {
+  min-height: 36px;
+  padding: 2px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.text-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* Upload cards */
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.upload-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  min-height: 44px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.upload-card:hover,
+.upload-card.dragover {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+
+.thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 68px;
+  object-fit: cover;
+  display: block;
+  border-radius: 6px;
+  background: #0e0f11;
+}
+
+.upload-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.upload-meta strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.upload-meta small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Segmented & fields */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: #141517;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid #2a2d33;
+}
+
+.seg-tight {
+  grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
+}
+
+.seg {
+  min-height: 38px;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.seg:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.seg.active {
+  background: var(--surface-3);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.row-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.motion-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 7px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.field select {
+  width: 100%;
+  min-height: 42px;
+  font-size: 0.86rem;
+  padding-inline: 8px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--sage);
+  cursor: pointer;
+}
+
+/* Export */
+.export-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.export-sub {
+  display: flex;
+  gap: 8px;
+}
+
+.export-sub .btn {
+  flex: 1;
+}
+
+.progress-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.86rem;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #141517;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#progressFill {
+  width: 0%;
+  height: 100%;
+  background: var(--sage);
+  transition: width 90ms linear;
+}
+
+.privacy-note {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* Dialog */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 29rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.58);
+}
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+h2 { margin: 0; font-size: 1.15rem; }
+h3 { margin: 14px 0 4px; font-size: 0.96rem; }
+p { margin: 4px 0 10px; font-size: 0.92rem; color: #d8d6cf; line-height: 1.5; }
+
+#close {
+  min-width: 44px;
+  border-radius: 999px;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+#offline {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+#offline small {
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; color: var(--sage); }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.88rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--sage);
+}
+
+summary { color: var(--sage); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; color: var(--ink-muted); }
+
+/* Version history */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.88rem; }
+.current-version { font-weight: 600; font-size: 0.9rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.82rem; color: var(--ink-muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit; background: var(--surface-2);
+  border: 1px solid var(--line); text-decoration: none;
+  padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px;
+  text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+/* Toast */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid #444953;
+  border-radius: 999px;
+  background: #23262b;
+  color: var(--ink);
+  font-size: 0.88rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage-wrap {
+    min-height: 210px;
+  }
+  .stage, #previewCanvas {
+    max-height: min(56vh, 460px);
+  }
+}
+
+@media (max-width: 520px) {
+  body {
+    padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+  }
+  .topbar {
+    align-items: flex-start;
+  }
+  .brand-group {
+    flex-direction: column;
+    gap: 2px;
+  }
+  #language {
+    min-width: 96px;
+    max-width: 128px;
+    font-size: 0.85rem;
+  }
+  .stage-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sample-pills {
+    justify-content: flex-start;
+  }
+  .stage-bar-actions {
+    justify-content: space-between;
+  }
+  .stage-bar-actions .btn-compact {
+    flex: 1;
+  }
+  .pill, .seg, .btn, .text-btn {
+    min-height: 44px;
+  }
+  .row-grid,
+  .motion-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.9fr);
+  }
+  .stage-wrap {
+    min-height: 200px;
+  }
+  .stage, #previewCanvas {
+    max-height: 68vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" data-text="appTitle">Before &amp; After Studio</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version">v001 · Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-column" aria-label="Comparison preview">
+        <div class="stage-wrap" id="stageWrap">
+          <div class="stage" id="stage" data-mode="vertical">
+            <canvas id="previewCanvas" width="960" height="600"></canvas>
+            <div class="drop-overlay" id="dropOverlay" hidden>
+              <span data-text="dropHint">Drop or choose</span>
+            </div>
+            <div class="slider-track" id="sliderHandle" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Comparison position">
+              <div class="handle-line"></div>
+              <div class="handle-knob" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 8l-4 4 4 4"/>
+                  <path d="M15 8l4 4-4 4"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bar">
+          <div class="sample-pills" role="group" aria-label="Sample">
+            <button type="button" class="pill active" data-scene="sunset" data-text="sceneSunset">Sunset</button>
+            <button type="button" class="pill" data-scene="mist" data-text="sceneMist">Mist</button>
+            <button type="button" class="pill" data-scene="arch" data-text="sceneArch">Arch</button>
+          </div>
+          <div class="stage-bar-actions">
+            <output id="posReadout" class="readout" dir="ltr">50%</output>
+            <button type="button" id="playBtn" class="btn btn-compact" aria-pressed="false">
+              <svg class="icon" id="playIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+              <span id="playLabel" data-text="play">Auto sweep</span>
+            </button>
+            <button type="button" id="swapBtn" class="btn btn-compact icon-label-btn">
+              <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 16l-4-4 4-4"/>
+                <path d="M3 12h18"/>
+                <path d="M17 8l4 4-4 4"/>
+              </svg>
+              <span data-text="swap">Swap</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Controls">
+        <div class="panel-block">
+          <div class="block-head">
+            <span class="block-title" data-text="sampleTag">Sample</span>
+            <button type="button" id="resetBtn" class="text-btn" data-text="clear">Reset</button>
+          </div>
+          <div class="upload-grid">
+            <label class="upload-card" id="beforeCard" for="beforeInput">
+              <input type="file" id="beforeInput" accept="image/*" multiple hidden>
+              <canvas class="thumb" id="beforeThumb" width="240" height="160"></canvas>
+              <span class="upload-meta">
+                <strong data-text="before">Before</strong>
+                <small id="beforeInfo" dir="ltr">Sunset</small>
+              </span>
+            </label>
+            <label class="upload-card" id="afterCard" for="afterInput">
+              <input type="file" id="afterInput" accept="image/*" multiple hidden>
+              <canvas class="thumb" id="afterThumb" width="240" height="160"></canvas>
+              <span class="upload-meta">
+                <strong data-text="after">After</strong>
+                <small id="afterInfo" dir="ltr">Sunset</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <div class="block-head">
+            <span class="block-title" data-text="modeLabel">View</span>
+          </div>
+          <div class="segmented" role="group" id="modeGroup">
+            <button type="button" class="seg active" data-mode="vertical" data-text="modeVertical">Vertical</button>
+            <button type="button" class="seg" data-mode="horizontal" data-text="modeHorizontal">Horizontal</button>
+            <button type="button" class="seg" data-mode="side" data-text="modeSide">Side by side</button>
+          </div>
+
+          <div class="row-grid">
+            <div class="field">
+              <span class="field-label" data-text="aspectLabel">Aspect</span>
+              <select id="aspectSelect" aria-label="Aspect">
+                <option value="auto" data-text="aspectAuto">Auto</option>
+                <option value="1:1">1:1</option>
+                <option value="4:5">4:5</option>
+                <option value="16:9">16:9</option>
+                <option value="9:16">9:16</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field-label" data-text="fitLabel">Fit</span>
+              <select id="fitSelect" aria-label="Fit">
+                <option value="cover" data-text="fitCover">Fill</option>
+                <option value="contain" data-text="fitContain">Fit</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="toggle-row" for="labelsToggle">
+            <span data-text="showLabels">Labels</span>
+            <input type="checkbox" id="labelsToggle" checked>
+          </label>
+        </div>
+
+        <div class="panel-block">
+          <div class="block-head">
+            <span class="block-title" data-text="motionLabel">Sweep</span>
+          </div>
+          <div class="motion-row">
+            <div class="segmented seg-tight" role="group" id="motionGroup">
+              <button type="button" class="seg active" data-motion="bounce" data-text="motionBounce">Bounce</button>
+              <button type="button" class="seg" data-motion="once" data-text="motionOnce">One-way</button>
+            </div>
+            <div class="segmented seg-tight" role="group" id="durationGroup">
+              <button type="button" class="seg" data-duration="2" dir="ltr">2s</button>
+              <button type="button" class="seg active" data-duration="3" dir="ltr">3s</button>
+              <button type="button" class="seg" data-duration="5" dir="ltr">5s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-block export-block">
+          <div class="block-head">
+            <span class="block-title" data-text="exportLabel">Export · No watermark</span>
+          </div>
+
+          <div id="exportActions" class="export-actions">
+            <button type="button" id="exportGifBtn" class="btn btn-primary">
+              <svg class="icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <path d="M10 9l5 3-5 3V9z"/>
+              </svg>
+              <span data-text="exportGif">Export GIF</span>
+            </button>
+            <button type="button" id="exportVideoBtn" class="btn btn-secondary">
+              <svg class="icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="6" width="13" height="12" rx="2"/>
+                <polygon points="16 10 21 7 21 17 16 14 16 10"/>
+              </svg>
+              <span id="exportVideoLabel" data-text="exportVideo">Export video</span>
+            </button>
+            <div class="export-sub">
+              <button type="button" id="exportPngBtn" class="btn btn-ghost">
+                <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12"/>
+                  <path d="M7 10l5 5 5-5"/>
+                  <path d="M5 19h14"/>
+                </svg>
+                <span data-text="exportPng">Save PNG</span>
+              </button>
+              <button type="button" id="shareBtn" class="btn btn-ghost" hidden>
+                <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3"/>
+                  <circle cx="6" cy="12" r="3"/>
+                  <circle cx="18" cy="19" r="3"/>
+                  <path d="M8.6 13.5l6.8 4"/>
+                  <path d="M15.4 6.5l-6.8 4"/>
+                </svg>
+                <span data-text="share">Share</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="exportProgress" class="progress-panel" hidden>
+            <div class="progress-row">
+              <span id="progressText">Rendering…</span>
+              <output id="progressPct" class="readout" dir="ltr">0%</output>
+            </div>
+            <div class="progress-bar"><div id="progressFill"></div></div>
+            <button type="button" id="cancelExportBtn" class="btn btn-ghost" data-text="cancel">Cancel</button>
+          </div>
+
+          <p class="privacy-note" data-text="privacyLine">100% local · Zero upload · No watermark</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <p data-text="helpIntro"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=before-after-wipe&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Before & After Studio",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Reset",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "before": "Before",
+    "after": "After",
+    "uploadBefore": "Before image",
+    "uploadAfter": "After image",
+    "dropHint": "Drop or choose",
+    "sampleTag": "Sample",
+    "sceneSunset": "Sunset",
+    "sceneMist": "Mist",
+    "sceneArch": "Arch",
+    "modeLabel": "View",
+    "modeVertical": "Vertical",
+    "modeHorizontal": "Horizontal",
+    "modeSide": "Side by side",
+    "aspectLabel": "Aspect",
+    "aspectAuto": "Auto",
+    "fitLabel": "Fit",
+    "fitCover": "Fill",
+    "fitContain": "Fit",
+    "showLabels": "Labels",
+    "motionLabel": "Sweep",
+    "motionBounce": "Bounce",
+    "motionOnce": "One-way",
+    "durationLabel": "Duration",
+    "play": "Auto sweep",
+    "pause": "Pause",
+    "swap": "Swap",
+    "sliderAria": "Comparison position",
+    "exportLabel": "Export · No watermark",
+    "exportGif": "Export GIF",
+    "exportVideo": "Export video",
+    "exportPng": "Save PNG",
+    "share": "Share",
+    "cancel": "Cancel",
+    "privacyLine": "100% local · Zero upload · No watermark",
+    "rendering": "Rendering…",
+    "encodingGif": "Encoding GIF…",
+    "recordingVideo": "Recording video…",
+    "exportedGif": "GIF saved",
+    "exportedVideo": "Video saved",
+    "exportedPng": "PNG saved",
+    "exportCancelled": "Export cancelled",
+    "exportFailed": "Export failed. Try GIF or PNG.",
+    "videoUnsupported": "Video recording is unavailable here. Use GIF or PNG.",
+    "imagesLoaded": "Images updated",
+    "imageLoadFailed": "Could not read that image.",
+    "swapped": "Swapped Before and After",
+    "resetDone": "Reset to sample",
+    "helpIntro": "Upload two photos to compare them with an interactive wipe slider, then export a watermark-free animated GIF, video (MP4/WebM when supported), or PNG entirely on your device."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "修圖前後對比圖",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "重設範例",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "before": "修圖前",
+    "after": "修圖後",
+    "uploadBefore": "修圖前圖片",
+    "uploadAfter": "修圖後圖片",
+    "dropHint": "點擊或拖入",
+    "sampleTag": "內建範例",
+    "sceneSunset": "日落",
+    "sceneMist": "晨霧",
+    "sceneArch": "建築",
+    "modeLabel": "檢視",
+    "modeVertical": "垂直",
+    "modeHorizontal": "水平",
+    "modeSide": "並排",
+    "aspectLabel": "比例",
+    "aspectAuto": "自動",
+    "fitLabel": "填滿方式",
+    "fitCover": "裁切填滿",
+    "fitContain": "完整顯示",
+    "showLabels": "角落標籤",
+    "motionLabel": "掃描節奏",
+    "motionBounce": "來回掃描",
+    "motionOnce": "單向掃描",
+    "durationLabel": "時長",
+    "play": "自動掃描",
+    "pause": "暫停",
+    "swap": "對調",
+    "sliderAria": "對比滑桿位置",
+    "exportLabel": "匯出 · 零浮水印",
+    "exportGif": "匯出 GIF",
+    "exportVideo": "匯出影片",
+    "exportPng": "儲存 PNG",
+    "share": "分享",
+    "cancel": "取消",
+    "privacyLine": "100% 本機運算 · 零上傳 · 無水印",
+    "rendering": "繪製中…",
+    "encodingGif": "編碼 GIF…",
+    "recordingVideo": "錄製影片…",
+    "exportedGif": "已儲存 GIF",
+    "exportedVideo": "已儲存影片",
+    "exportedPng": "已儲存 PNG",
+    "exportCancelled": "已取消匯出",
+    "exportFailed": "匯出失敗，請改試 GIF 或 PNG。",
+    "videoUnsupported": "此瀏覽器不支援影片錄製，請改用 GIF 或 PNG。",
+    "imagesLoaded": "已更新圖片",
+    "imageLoadFailed": "無法讀取這張圖片。",
+    "swapped": "已對調前後圖片",
+    "resetDone": "已重設為範例",
+    "helpIntro": "上傳兩張圖片即可用互動滑桿比較前後差異，並在本機直接匯出無浮水印的動態 GIF、影片（依瀏覽器支援 MP4/WebM）或靜態 PNG，零上傳保護隱私。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "修图前后对比图",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "重置示例",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "before": "修图前",
+    "after": "修图后",
+    "uploadBefore": "修图前图片",
+    "uploadAfter": "修图后图片",
+    "dropHint": "点击或拖入",
+    "sampleTag": "示例",
+    "sceneSunset": "日落",
+    "sceneMist": "晨雾",
+    "sceneArch": "建筑",
+    "modeLabel": "视图",
+    "modeVertical": "垂直",
+    "modeHorizontal": "水平",
+    "modeSide": "并排",
+    "aspectLabel": "比例",
+    "aspectAuto": "自动",
+    "fitLabel": "填充",
+    "fitCover": "裁切填满",
+    "fitContain": "完整显示",
+    "showLabels": "角标",
+    "motionLabel": "扫描",
+    "motionBounce": "往返",
+    "motionOnce": "单向",
+    "durationLabel": "时长",
+    "play": "自动扫描",
+    "pause": "暂停",
+    "swap": "对调",
+    "sliderAria": "对比滑块位置",
+    "exportLabel": "导出 · 无水印",
+    "exportGif": "导出 GIF",
+    "exportVideo": "导出视频",
+    "exportPng": "保存 PNG",
+    "share": "分享",
+    "cancel": "取消",
+    "privacyLine": "100% 本地处理 · 零上传 · 无水印",
+    "rendering": "绘制中…",
+    "encodingGif": "编码 GIF…",
+    "recordingVideo": "录制视频…",
+    "exportedGif": "已保存 GIF",
+    "exportedVideo": "已保存视频",
+    "exportedPng": "已保存 PNG",
+    "exportCancelled": "已取消导出",
+    "exportFailed": "导出失败，请改试 GIF 或 PNG。",
+    "videoUnsupported": "当前浏览器不支持视频录制，请改用 GIF 或 PNG。",
+    "imagesLoaded": "已更新图片",
+    "imageLoadFailed": "无法读取此图片。",
+    "swapped": "已对调前后图片",
+    "resetDone": "已重置为示例",
+    "helpIntro": "上传两张图片即可用交互滑块对比差异，并在本地导出无水印的动态 GIF、视频（MP4/WebM）或 PNG。"
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "ビフォーアフター比較",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "リセット",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "before": "補正前",
+    "after": "補正後",
+    "uploadBefore": "補正前の画像",
+    "uploadAfter": "補正後の画像",
+    "dropHint": "選択 / ドロップ",
+    "sampleTag": "サンプル",
+    "sceneSunset": "夕暮れ",
+    "sceneMist": "朝霧",
+    "sceneArch": "建築",
+    "modeLabel": "表示",
+    "modeVertical": "左右",
+    "modeHorizontal": "上下",
+    "modeSide": "並べる",
+    "aspectLabel": "比率",
+    "aspectAuto": "自動",
+    "fitLabel": "配置",
+    "fitCover": "切り抜き",
+    "fitContain": "全体表示",
+    "showLabels": "ラベル",
+    "motionLabel": "動作",
+    "motionBounce": "往復",
+    "motionOnce": "片道",
+    "durationLabel": "秒数",
+    "play": "自動比較",
+    "pause": "停止",
+    "swap": "入替",
+    "sliderAria": "比較スライダー位置",
+    "exportLabel": "書き出し · 透かしなし",
+    "exportGif": "GIF 保存",
+    "exportVideo": "動画保存",
+    "exportPng": "PNG 保存",
+    "share": "共有",
+    "cancel": "中止",
+    "privacyLine": "端末内処理 · 送信なし · 透かしなし",
+    "rendering": "描画中…",
+    "encodingGif": "GIF 作成中…",
+    "recordingVideo": "録画中…",
+    "exportedGif": "GIF を保存しました",
+    "exportedVideo": "動画を保存しました",
+    "exportedPng": "PNG を保存しました",
+    "exportCancelled": "中止しました",
+    "exportFailed": "書き出しに失敗しました。",
+    "videoUnsupported": "このブラウザでは録画できません。GIF か PNG をお使いください。",
+    "imagesLoaded": "画像を読み込みました",
+    "imageLoadFailed": "画像を読み込めませんでした。",
+    "swapped": "前後を入れ替えました",
+    "resetDone": "サンプルに戻しました",
+    "helpIntro": "2枚の画像をスライダーで比較し、透かしなしのアニメーション GIF・動画（MP4/WebM）・PNG を端末内だけで書き出せます。"
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "보정 전후 비교",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "before": "전",
+    "after": "후",
+    "uploadBefore": "보정 전 사진",
+    "uploadAfter": "보정 후 사진",
+    "dropHint": "선택 / 드롭",
+    "sampleTag": "예시",
+    "sceneSunset": "노을",
+    "sceneMist": "안개",
+    "sceneArch": "건축",
+    "modeLabel": "보기",
+    "modeVertical": "좌우",
+    "modeHorizontal": "상하",
+    "modeSide": "나란히",
+    "aspectLabel": "비율",
+    "aspectAuto": "자동",
+    "fitLabel": "맞춤",
+    "fitCover": "채우기",
+    "fitContain": "전체",
+    "showLabels": "라벨",
+    "motionLabel": "이동",
+    "motionBounce": "왕복",
+    "motionOnce": "단방향",
+    "durationLabel": "길이",
+    "play": "자동 스캔",
+    "pause": "일시정지",
+    "swap": "바꾸기",
+    "sliderAria": "비교 슬라이더 위치",
+    "exportLabel": "내보내기 · 워터마크 없음",
+    "exportGif": "GIF 내보내기",
+    "exportVideo": "영상 내보내기",
+    "exportPng": "PNG 저장",
+    "share": "공유",
+    "cancel": "취소",
+    "privacyLine": "기기 내 처리 · 업로드 없음 · 워터마크 없음",
+    "rendering": "그리는 중…",
+    "encodingGif": "GIF 인코딩…",
+    "recordingVideo": "녹화 중…",
+    "exportedGif": "GIF 저장됨",
+    "exportedVideo": "영상 저장됨",
+    "exportedPng": "PNG 저장됨",
+    "exportCancelled": "취소됨",
+    "exportFailed": "내보내기에 실패했습니다.",
+    "videoUnsupported": "이 브라우저는 영상 녹화를 지원하지 않습니다. GIF나 PNG를 사용하세요.",
+    "imagesLoaded": "사진 적용됨",
+    "imageLoadFailed": "이미지를 읽을 수 없습니다.",
+    "swapped": "전후 사진을 바꿨습니다",
+    "resetDone": "예시로 초기화됨",
+    "helpIntro": "두 장의 사진을 슬라이더로 비교하고 워터마크 없는 GIF, 영상(MP4/WebM), PNG를 기기 안에서 바로 내보낼 수 있습니다."
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Antes y Después",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Restablecer",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "before": "Antes",
+    "after": "Después",
+    "uploadBefore": "Foto Antes",
+    "uploadAfter": "Foto Después",
+    "dropHint": "Soltar o elegir",
+    "sampleTag": "Ejemplo",
+    "sceneSunset": "Atardecer",
+    "sceneMist": "Niebla",
+    "sceneArch": "Arquitectura",
+    "modeLabel": "Vista",
+    "modeVertical": "Vertical",
+    "modeHorizontal": "Horizontal",
+    "modeSide": "Lado a lado",
+    "aspectLabel": "Proporción",
+    "aspectAuto": "Auto",
+    "fitLabel": "Ajuste",
+    "fitCover": "Rellenar",
+    "fitContain": "Ajustar",
+    "showLabels": "Etiquetas",
+    "motionLabel": "Barrido",
+    "motionBounce": "Ida y vuelta",
+    "motionOnce": "Un sentido",
+    "durationLabel": "Duración",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "swap": "Invertir",
+    "sliderAria": "Posición del deslizador",
+    "exportLabel": "Exportar · Sin marca",
+    "exportGif": "Exportar GIF",
+    "exportVideo": "Exportar video",
+    "exportPng": "Guardar PNG",
+    "share": "Compartir",
+    "cancel": "Cancelar",
+    "privacyLine": "100% local · Sin subida · Sin marca",
+    "rendering": "Renderizando…",
+    "encodingGif": "Creando GIF…",
+    "recordingVideo": "Grabando video…",
+    "exportedGif": "GIF guardado",
+    "exportedVideo": "Video guardado",
+    "exportedPng": "PNG guardado",
+    "exportCancelled": "Cancelado",
+    "exportFailed": "Error al exportar.",
+    "videoUnsupported": "Grabación no compatible. Usa GIF o PNG.",
+    "imagesLoaded": "Imágenes cargadas",
+    "imageLoadFailed": "No se pudo leer la imagen.",
+    "swapped": "Antes y después invertidos",
+    "resetDone": "Ejemplo restaurado",
+    "helpIntro": "Sube dos fotos para compararlas con un deslizador y exporta GIF animado, video (MP4/WebM) o PNG sin marca de agua, todo en tu dispositivo."
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Antes e Depois",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Restaurar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "before": "Antes",
+    "after": "Depois",
+    "uploadBefore": "Foto Antes",
+    "uploadAfter": "Foto Depois",
+    "dropHint": "Soltar ou escolher",
+    "sampleTag": "Exemplo",
+    "sceneSunset": "Pôr do sol",
+    "sceneMist": "Névoa",
+    "sceneArch": "Arquitetura",
+    "modeLabel": "Visualização",
+    "modeVertical": "Vertical",
+    "modeHorizontal": "Horizontal",
+    "modeSide": "Lado a lado",
+    "aspectLabel": "Proporção",
+    "aspectAuto": "Auto",
+    "fitLabel": "Ajuste",
+    "fitCover": "Preencher",
+    "fitContain": "Inteira",
+    "showLabels": "Rótulos",
+    "motionLabel": "Varredura",
+    "motionBounce": "Vai e vem",
+    "motionOnce": "Única",
+    "durationLabel": "Duração",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "swap": "Trocar",
+    "sliderAria": "Posição do controle",
+    "exportLabel": "Exportar · Sem marca",
+    "exportGif": "Exportar GIF",
+    "exportVideo": "Exportar vídeo",
+    "exportPng": "Salvar PNG",
+    "share": "Compartilhar",
+    "cancel": "Cancelar",
+    "privacyLine": "100% local · Sem envio · Sem marca",
+    "rendering": "Renderizando…",
+    "encodingGif": "Gerando GIF…",
+    "recordingVideo": "Gravando vídeo…",
+    "exportedGif": "GIF salvo",
+    "exportedVideo": "Vídeo salvo",
+    "exportedPng": "PNG salvo",
+    "exportCancelled": "Cancelado",
+    "exportFailed": "Falha ao exportar.",
+    "videoUnsupported": "Gravação indisponível. Use GIF ou PNG.",
+    "imagesLoaded": "Imagens carregadas",
+    "imageLoadFailed": "Não foi possível ler a imagem.",
+    "swapped": "Antes e depois trocados",
+    "resetDone": "Exemplo restaurado",
+    "helpIntro": "Envie duas fotos para comparar com controle deslizante e exporte GIF animado, vídeo (MP4/WebM) ou PNG sem marca d’água, tudo no dispositivo."
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Avant et Après",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Réinitialiser",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "before": "Avant",
+    "after": "Après",
+    "uploadBefore": "Photo Avant",
+    "uploadAfter": "Photo Après",
+    "dropHint": "Déposer ou choisir",
+    "sampleTag": "Exemple",
+    "sceneSunset": "Coucher",
+    "sceneMist": "Brume",
+    "sceneArch": "Architecture",
+    "modeLabel": "Vue",
+    "modeVertical": "Verticale",
+    "modeHorizontal": "Horizontale",
+    "modeSide": "Côte à côte",
+    "aspectLabel": "Format",
+    "aspectAuto": "Auto",
+    "fitLabel": "Ajustement",
+    "fitCover": "Remplir",
+    "fitContain": "Adapter",
+    "showLabels": "Étiquettes",
+    "motionLabel": "Balayage",
+    "motionBounce": "Aller-retour",
+    "motionOnce": "Aller simple",
+    "durationLabel": "Durée",
+    "play": "Balayage auto",
+    "pause": "Pause",
+    "swap": "Inverser",
+    "sliderAria": "Position du curseur",
+    "exportLabel": "Exporter · Sans filigrane",
+    "exportGif": "Exporter GIF",
+    "exportVideo": "Exporter vidéo",
+    "exportPng": "Enregistrer PNG",
+    "share": "Partager",
+    "cancel": "Annuler",
+    "privacyLine": "100% local · Aucun envoi · Sans filigrane",
+    "rendering": "Rendu…",
+    "encodingGif": "Encodage GIF…",
+    "recordingVideo": "Enregistrement…",
+    "exportedGif": "GIF enregistré",
+    "exportedVideo": "Vidéo enregistrée",
+    "exportedPng": "PNG enregistré",
+    "exportCancelled": "Annulé",
+    "exportFailed": "Échec de l’export.",
+    "videoUnsupported": "Enregistrement indisponible. Utilisez GIF ou PNG.",
+    "imagesLoaded": "Images chargées",
+    "imageLoadFailed": "Impossible de lire l’image.",
+    "swapped": "Avant et après inversés",
+    "resetDone": "Exemple restauré",
+    "helpIntro": "Importez deux photos pour les comparer avec un curseur et exportez un GIF animé, une vidéo (MP4/WebM) ou un PNG sans filigrane, en local."
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Vorher & Nachher",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Zurücksetzen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "before": "Vorher",
+    "after": "Nachher",
+    "uploadBefore": "Vorher-Bild",
+    "uploadAfter": "Nachher-Bild",
+    "dropHint": "Ablegen / wählen",
+    "sampleTag": "Beispiel",
+    "sceneSunset": "Sonnenuntergang",
+    "sceneMist": "Nebel",
+    "sceneArch": "Architektur",
+    "modeLabel": "Ansicht",
+    "modeVertical": "Vertikal",
+    "modeHorizontal": "Horizontal",
+    "modeSide": "Nebeneinander",
+    "aspectLabel": "Seitenverhältnis",
+    "aspectAuto": "Auto",
+    "fitLabel": "Anpassung",
+    "fitCover": "Füllen",
+    "fitContain": "Einpassen",
+    "showLabels": "Beschriftung",
+    "motionLabel": "Bewegung",
+    "motionBounce": "Hin & her",
+    "motionOnce": "Einmal",
+    "durationLabel": "Dauer",
+    "play": "Auto-Vergleich",
+    "pause": "Pause",
+    "swap": "Tauschen",
+    "sliderAria": "Position des Vergleichsreglers",
+    "exportLabel": "Export · Ohne Wasserzeichen",
+    "exportGif": "GIF exportieren",
+    "exportVideo": "Video exportieren",
+    "exportPng": "PNG speichern",
+    "share": "Teilen",
+    "cancel": "Abbrechen",
+    "privacyLine": "100 % lokal · Kein Upload · Ohne Wasserzeichen",
+    "rendering": "Wird gerendert…",
+    "encodingGif": "GIF wird erstellt…",
+    "recordingVideo": "Videoaufnahme…",
+    "exportedGif": "GIF gespeichert",
+    "exportedVideo": "Video gespeichert",
+    "exportedPng": "PNG gespeichert",
+    "exportCancelled": "Abgebrochen",
+    "exportFailed": "Export fehlgeschlagen.",
+    "videoUnsupported": "Videoaufnahme nicht verfügbar. Nutze GIF oder PNG.",
+    "imagesLoaded": "Bilder geladen",
+    "imageLoadFailed": "Bild konnte nicht gelesen werden.",
+    "swapped": "Vorher und Nachher getauscht",
+    "resetDone": "Beispiel wiederhergestellt",
+    "helpIntro": "Lade zwei Bilder hoch, vergleiche sie per Schieberegler und exportiere animierte GIFs, Videos (MP4/WebM) oder PNGs ohne Wasserzeichen direkt lokal."
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Prima e Dopo",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Ripristina",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "before": "Prima",
+    "after": "Dopo",
+    "uploadBefore": "Foto Prima",
+    "uploadAfter": "Foto Dopo",
+    "dropHint": "Trascina o scegli",
+    "sampleTag": "Esempio",
+    "sceneSunset": "Tramonto",
+    "sceneMist": "Nebbia",
+    "sceneArch": "Architettura",
+    "modeLabel": "Vista",
+    "modeVertical": "Verticale",
+    "modeHorizontal": "Orizzontale",
+    "modeSide": "Affiancate",
+    "aspectLabel": "Proporzioni",
+    "aspectAuto": "Auto",
+    "fitLabel": "Adatta",
+    "fitCover": "Riempi",
+    "fitContain": "Intera",
+    "showLabels": "Etichette",
+    "motionLabel": "Scorrimento",
+    "motionBounce": "Avanti/indietro",
+    "motionOnce": "Solo andata",
+    "durationLabel": "Durata",
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "swap": "Scambia",
+    "sliderAria": "Posizione cursore",
+    "exportLabel": "Esporta · Senza filigrana",
+    "exportGif": "Esporta GIF",
+    "exportVideo": "Esporta video",
+    "exportPng": "Salva PNG",
+    "share": "Condividi",
+    "cancel": "Annulla",
+    "privacyLine": "100% locale · Zero upload · Senza filigrana",
+    "rendering": "Rendering…",
+    "encodingGif": "Creazione GIF…",
+    "recordingVideo": "Registrazione…",
+    "exportedGif": "GIF salvato",
+    "exportedVideo": "Video salvato",
+    "exportedPng": "PNG salvato",
+    "exportCancelled": "Annullato",
+    "exportFailed": "Esportazione non riuscita.",
+    "videoUnsupported": "Registrazione non supportata. Usa GIF o PNG.",
+    "imagesLoaded": "Immagini caricate",
+    "imageLoadFailed": "Impossibile leggere l’immagine.",
+    "swapped": "Prima e dopo scambiati",
+    "resetDone": "Esempio ripristinato",
+    "helpIntro": "Carica due foto per confrontarle con lo slider ed esporta GIF animate, video (MP4/WebM) o PNG senza filigrana direttamente sul dispositivo."
+  },
+  "ru": {
+    "name": "Русский",
+    "appTitle": "До и После",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "before": "До",
+    "after": "После",
+    "uploadBefore": "Фото «До»",
+    "uploadAfter": "Фото «После»",
+    "dropHint": "Выбрать / перетащить",
+    "sampleTag": "Пример",
+    "sceneSunset": "Закат",
+    "sceneMist": "Туман",
+    "sceneArch": "Здание",
+    "modeLabel": "Вид",
+    "modeVertical": "Верт.",
+    "modeHorizontal": "Гориз.",
+    "modeSide": "Рядом",
+    "aspectLabel": "Формат",
+    "aspectAuto": "Авто",
+    "fitLabel": "Вписывание",
+    "fitCover": "Заполнить",
+    "fitContain": "Целиком",
+    "showLabels": "Подписи",
+    "motionLabel": "Движение",
+    "motionBounce": "Туда-сюда",
+    "motionOnce": "В одну",
+    "durationLabel": "Длит.",
+    "play": "Автопоказ",
+    "pause": "Пауза",
+    "swap": "Поменять",
+    "sliderAria": "Позиция ползунка",
+    "exportLabel": "Экспорт · Без знаков",
+    "exportGif": "Экспорт GIF",
+    "exportVideo": "Экспорт видео",
+    "exportPng": "Сохранить PNG",
+    "share": "Поделиться",
+    "cancel": "Отмена",
+    "privacyLine": "Локально · Без загрузки · Без знаков",
+    "rendering": "Рендер…",
+    "encodingGif": "Кодирование GIF…",
+    "recordingVideo": "Запись видео…",
+    "exportedGif": "GIF сохранён",
+    "exportedVideo": "Видео сохранено",
+    "exportedPng": "PNG сохранён",
+    "exportCancelled": "Отменено",
+    "exportFailed": "Ошибка экспорта.",
+    "videoUnsupported": "Запись видео недоступна. Используйте GIF или PNG.",
+    "imagesLoaded": "Фото загружены",
+    "imageLoadFailed": "Не удалось прочитать фото.",
+    "swapped": "Фото поменялись местами",
+    "resetDone": "Пример восстановлен",
+    "helpIntro": "Загрузите два фото, сравнивайте их ползунком и экспортируйте GIF, видео (MP4/WebM) или PNG без водяных знаков локально."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appTitle": "Önce ve Sonra",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "before": "Önce",
+    "after": "Sonra",
+    "uploadBefore": "Önce fotoğrafı",
+    "uploadAfter": "Sonra fotoğrafı",
+    "dropHint": "Bırak veya seç",
+    "sampleTag": "Örnek",
+    "sceneSunset": "Gün batımı",
+    "sceneMist": "Sis",
+    "sceneArch": "Mimari",
+    "modeLabel": "Görünüm",
+    "modeVertical": "Dikey",
+    "modeHorizontal": "Yatay",
+    "modeSide": "Yan yana",
+    "aspectLabel": "Oran",
+    "aspectAuto": "Oto",
+    "fitLabel": "Sığdırma",
+    "fitCover": "Doldur",
+    "fitContain": "Sığdır",
+    "showLabels": "Etiketler",
+    "motionLabel": "Geçiş",
+    "motionBounce": "Gidiş-dönüş",
+    "motionOnce": "Tek yön",
+    "durationLabel": "Süre",
+    "play": "Otomatik",
+    "pause": "Duraklat",
+    "swap": "Değiştir",
+    "sliderAria": "Karşılaştırma konumu",
+    "exportLabel": "Dışa aktar · Filigransız",
+    "exportGif": "GIF indir",
+    "exportVideo": "Video indir",
+    "exportPng": "PNG kaydet",
+    "share": "Paylaş",
+    "cancel": "İptal",
+    "privacyLine": "100% yerel · Yükleme yok · Filigransız",
+    "rendering": "İşleniyor…",
+    "encodingGif": "GIF oluşturuluyor…",
+    "recordingVideo": "Kaydediliyor…",
+    "exportedGif": "GIF kaydedildi",
+    "exportedVideo": "Video kaydedildi",
+    "exportedPng": "PNG kaydedildi",
+    "exportCancelled": "İptal edildi",
+    "exportFailed": "Dışa aktarma başarısız.",
+    "videoUnsupported": "Video kaydı desteklenmiyor. GIF veya PNG kullanın.",
+    "imagesLoaded": "Fotoğraflar yüklendi",
+    "imageLoadFailed": "Görsel okunamadı.",
+    "swapped": "Önce ve sonra değiştirildi",
+    "resetDone": "Örnek geri yüklendi",
+    "helpIntro": "İki fotoğrafı sürgüyle karşılaştırın ve filigransız GIF, video (MP4/WebM) veya PNG olarak cihazınızda dışa aktarın."
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "قبل وبعد",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "إعادة تعيين",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "before": "قبل",
+    "after": "بعد",
+    "uploadBefore": "صورة قبل",
+    "uploadAfter": "صورة بعد",
+    "dropHint": "أسقط أو اختر",
+    "sampleTag": "مثال",
+    "sceneSunset": "غروب",
+    "sceneMist": "ضباب",
+    "sceneArch": "عمارة",
+    "modeLabel": "العرض",
+    "modeVertical": "عمودي",
+    "modeHorizontal": "أفقي",
+    "modeSide": "جنبًا لجنب",
+    "aspectLabel": "النسبة",
+    "aspectAuto": "تلقائي",
+    "fitLabel": "الملاءمة",
+    "fitCover": "ملء",
+    "fitContain": "احتواء",
+    "showLabels": "التسميات",
+    "motionLabel": "الحركة",
+    "motionBounce": "ذهاب وإياب",
+    "motionOnce": "اتجاه واحد",
+    "durationLabel": "المدة",
+    "play": "تحريك تلقائي",
+    "pause": "إيقاف",
+    "swap": "تبديل",
+    "sliderAria": "موضع شريط المقارنة",
+    "exportLabel": "تصدير · بلا علامة",
+    "exportGif": "تصدير GIF",
+    "exportVideo": "تصدير فيديو",
+    "exportPng": "حفظ PNG",
+    "share": "مشاركة",
+    "cancel": "إلغاء",
+    "privacyLine": "محلي بالكامل · بلا رفع · بلا علامة مائية",
+    "rendering": "جارٍ المعالجة…",
+    "encodingGif": "جارٍ إنشاء GIF…",
+    "recordingVideo": "جارٍ التسجيل…",
+    "exportedGif": "تم حفظ GIF",
+    "exportedVideo": "تم حفظ الفيديو",
+    "exportedPng": "تم حفظ PNG",
+    "exportCancelled": "تم الإلغاء",
+    "exportFailed": "فشل التصدير.",
+    "videoUnsupported": "تسجيل الفيديو غير متاح. استخدم GIF أو PNG.",
+    "imagesLoaded": "تم تحميل الصور",
+    "imageLoadFailed": "تعذّرت قراءة الصورة.",
+    "swapped": "تم تبديل قبل وبعد",
+    "resetDone": "تمت استعادة المثال",
+    "helpIntro": "ارفع صورتين للمقارنة بشريط سحب وصدّر ملف GIF متحركًا أو فيديو (MP4/WebM) أو PNG بلا علامة مائية محليًا بالكامل."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "पहले और बाद",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "before": "पहले",
+    "after": "बाद",
+    "uploadBefore": "पहले की फ़ोटो",
+    "uploadAfter": "बाद की फ़ोटो",
+    "dropHint": "चुनें या छोड़ें",
+    "sampleTag": "उदाहरण",
+    "sceneSunset": "सूर्यास्त",
+    "sceneMist": "कोहरा",
+    "sceneArch": "वास्तु",
+    "modeLabel": "दृश्य",
+    "modeVertical": "लंबवत",
+    "modeHorizontal": "क्षैतिज",
+    "modeSide": "साथ-साथ",
+    "aspectLabel": "अनुपात",
+    "aspectAuto": "ऑटो",
+    "fitLabel": "फ़िट",
+    "fitCover": "भरें",
+    "fitContain": "पूरा",
+    "showLabels": "लेबल",
+    "motionLabel": "गति",
+    "motionBounce": "आना-जाना",
+    "motionOnce": "एक तरफ",
+    "durationLabel": "अवधि",
+    "play": "ऑटो स्लाइड",
+    "pause": "रोकें",
+    "swap": "बदलें",
+    "sliderAria": "तुलना स्लाइडर स्थिति",
+    "exportLabel": "एक्सपोर्ट · बिना वॉटरमार्क",
+    "exportGif": "GIF एक्सपोर्ट",
+    "exportVideo": "वीडियो एक्सपोर्ट",
+    "exportPng": "PNG सेव",
+    "share": "शेयर",
+    "cancel": "रद्द",
+    "privacyLine": "100% लोकल · नो अपलोड · नो वॉटरमार्क",
+    "rendering": "बनाया जा रहा है…",
+    "encodingGif": "GIF बन रहा है…",
+    "recordingVideo": "रिकॉर्ड हो रहा है…",
+    "exportedGif": "GIF सहेजा गया",
+    "exportedVideo": "वीडियो सहेजा गया",
+    "exportedPng": "PNG सहेजा गया",
+    "exportCancelled": "रद्द किया गया",
+    "exportFailed": "एक्सपोर्ट विफल।",
+    "videoUnsupported": "वीडियो रिकॉर्डिंग उपलब्ध नहीं। GIF या PNG आज़माएँ।",
+    "imagesLoaded": "फ़ोटो लोड हुईं",
+    "imageLoadFailed": "फ़ोटो नहीं पढ़ी जा सकी।",
+    "swapped": "पहले और बाद बदले गए",
+    "resetDone": "उदाहरण रीसेट हुआ",
+    "helpIntro": "दो फ़ोटो अपलोड करके स्लाइडर से तुलना करें और बिना वॉटरमार्क GIF, वीडियो (MP4/WebM) या PNG सीधे अपने डिवाइस पर बनाएं।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appTitle": "আগে ও পরে",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "রিসেট",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "before": "আগে",
+    "after": "পরে",
+    "uploadBefore": "আগের ছবি",
+    "uploadAfter": "পরের ছবি",
+    "dropHint": "বাছুন বা ছাড়ুন",
+    "sampleTag": "নমুনা",
+    "sceneSunset": "সূর্যাস্ত",
+    "sceneMist": "কুয়াশা",
+    "sceneArch": "স্থাপত্য",
+    "modeLabel": "দৃশ্য",
+    "modeVertical": "উলম্ব",
+    "modeHorizontal": "অনুভূমিক",
+    "modeSide": "পাশাপাশি",
+    "aspectLabel": "অনুপাত",
+    "aspectAuto": "অটো",
+    "fitLabel": "ফিট",
+    "fitCover": "পূর্ণ",
+    "fitContain": "সম্পূর্ণ",
+    "showLabels": "লেবেল",
+    "motionLabel": "গতি",
+    "motionBounce": "যাওয়া-আসা",
+    "motionOnce": "একদিক",
+    "durationLabel": "সময়",
+    "play": "অটো স্লাইড",
+    "pause": "বিরতি",
+    "swap": "বদল",
+    "sliderAria": "তুলনার অবস্থান",
+    "exportLabel": "এক্সপোর্ট · ওয়াটারমার্ক নেই",
+    "exportGif": "GIF সেভ",
+    "exportVideo": "ভিডিও সেভ",
+    "exportPng": "PNG সেভ",
+    "share": "শেয়ার",
+    "cancel": "বাতিল",
+    "privacyLine": "সম্পূর্ণ লোকাল · আপলোড নেই · ওয়াটারমার্ক নেই",
+    "rendering": "তৈরি হচ্ছে…",
+    "encodingGif": "GIF হচ্ছে…",
+    "recordingVideo": "রেকর্ড হচ্ছে…",
+    "exportedGif": "GIF সেভ হয়েছে",
+    "exportedVideo": "ভিডিও সেভ হয়েছে",
+    "exportedPng": "PNG সেভ হয়েছে",
+    "exportCancelled": "বাতিল হয়েছে",
+    "exportFailed": "এক্সপোর্ট ব্যর্থ হয়েছে।",
+    "videoUnsupported": "ভিডিও রেকর্ড সমর্থিত নয়। GIF বা PNG ব্যবহার করুন।",
+    "imagesLoaded": "ছবি লোড হয়েছে",
+    "imageLoadFailed": "ছবি পড়া যায়নি।",
+    "swapped": "আগে ও পরে বদলানো হয়েছে",
+    "resetDone": "নমুনা ফিরে এসেছে",
+    "helpIntro": "দুটি ছবি আপলোড করে স্লাইডার দিয়ে তুলনা করুন এবং ওয়াটারমার্ক ছাড়া GIF, ভিডিও (MP4/WebM) বা PNG লোকালি সেভ করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Sebelum & Sesudah",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Atur ulang",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "before": "Sebelum",
+    "after": "Sesudah",
+    "uploadBefore": "Foto Sebelum",
+    "uploadAfter": "Foto Sesudah",
+    "dropHint": "Pilih / jatuhkan",
+    "sampleTag": "Contoh",
+    "sceneSunset": "Senja",
+    "sceneMist": "Kabut",
+    "sceneArch": "Arsitektur",
+    "modeLabel": "Tampilan",
+    "modeVertical": "Vertikal",
+    "modeHorizontal": "Horizontal",
+    "modeSide": "Berdampingan",
+    "aspectLabel": "Rasio",
+    "aspectAuto": "Oto",
+    "fitLabel": "Skala",
+    "fitCover": "Isi",
+    "fitContain": "Penuh",
+    "showLabels": "Label",
+    "motionLabel": "Sapuan",
+    "motionBounce": "Bolak-balik",
+    "motionOnce": "Searah",
+    "durationLabel": "Durasi",
+    "play": "Putar oto",
+    "pause": "Jeda",
+    "swap": "Tukar",
+    "sliderAria": "Posisi penggeser",
+    "exportLabel": "Ekspor · Tanpa watermark",
+    "exportGif": "Ekspor GIF",
+    "exportVideo": "Ekspor video",
+    "exportPng": "Simpan PNG",
+    "share": "Bagikan",
+    "cancel": "Batal",
+    "privacyLine": "100% lokal · Tanpa unggah · Tanpa watermark",
+    "rendering": "Memproses…",
+    "encodingGif": "Membuat GIF…",
+    "recordingVideo": "Merekam…",
+    "exportedGif": "GIF tersimpan",
+    "exportedVideo": "Video tersimpan",
+    "exportedPng": "PNG tersimpan",
+    "exportCancelled": "Dibatalkan",
+    "exportFailed": "Ekspor gagal.",
+    "videoUnsupported": "Rekam video tidak didukung. Gunakan GIF atau PNG.",
+    "imagesLoaded": "Foto dimuat",
+    "imageLoadFailed": "Gagal membaca gambar.",
+    "swapped": "Posisi ditukar",
+    "resetDone": "Contoh dipulihkan",
+    "helpIntro": "Unggah dua foto untuk dibandingkan dengan slider, lalu ekspor GIF animasi, video (MP4/WebM), atau PNG tanpa watermark secara lokal."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Trước & Sau",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Đặt lại",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "before": "Trước",
+    "after": "Sau",
+    "uploadBefore": "Ảnh Trước",
+    "uploadAfter": "Ảnh Sau",
+    "dropHint": "Chọn hoặc thả",
+    "sampleTag": "Mẫu",
+    "sceneSunset": "Hoàng hôn",
+    "sceneMist": "Sương",
+    "sceneArch": "Kiến trúc",
+    "modeLabel": "Chế độ",
+    "modeVertical": "Dọc",
+    "modeHorizontal": "Ngang",
+    "modeSide": "Song song",
+    "aspectLabel": "Tỷ lệ",
+    "aspectAuto": "Tự động",
+    "fitLabel": "Vừa khung",
+    "fitCover": "Lấp đầy",
+    "fitContain": "Toàn ảnh",
+    "showLabels": "Nhãn",
+    "motionLabel": "Quét",
+    "motionBounce": "Qua lại",
+    "motionOnce": "Một chiều",
+    "durationLabel": "Thời lượng",
+    "play": "Tự động",
+    "pause": "Tạm dừng",
+    "swap": "Đổi chỗ",
+    "sliderAria": "Vị trí thanh trượt",
+    "exportLabel": "Xuất · Không logo",
+    "exportGif": "Xuất GIF",
+    "exportVideo": "Xuất video",
+    "exportPng": "Lưu PNG",
+    "share": "Chia sẻ",
+    "cancel": "Hủy",
+    "privacyLine": "100% cục bộ · Không tải lên · Không logo",
+    "rendering": "Đang xử lý…",
+    "encodingGif": "Đang tạo GIF…",
+    "recordingVideo": "Đang quay…",
+    "exportedGif": "Đã lưu GIF",
+    "exportedVideo": "Đã lưu video",
+    "exportedPng": "Đã lưu PNG",
+    "exportCancelled": "Đã hủy",
+    "exportFailed": "Xuất thất bại.",
+    "videoUnsupported": "Không hỗ trợ quay video. Hãy dùng GIF hoặc PNG.",
+    "imagesLoaded": "Đã tải ảnh",
+    "imageLoadFailed": "Không đọc được ảnh.",
+    "swapped": "Đã đổi chỗ trước và sau",
+    "resetDone": "Đã khôi phục mẫu",
+    "helpIntro": "Tải lên hai ảnh để so sánh bằng thanh trượt và xuất GIF động, video (MP4/WebM) hoặc PNG không logo ngay trên thiết bị."
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "ก่อนและหลัง",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "รีเซ็ต",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "before": "ก่อน",
+    "after": "หลัง",
+    "uploadBefore": "รูปก่อน",
+    "uploadAfter": "รูปหลัง",
+    "dropHint": "เลือกหรือวาง",
+    "sampleTag": "ตัวอย่าง",
+    "sceneSunset": "พระอาทิตย์ตก",
+    "sceneMist": "หมอก",
+    "sceneArch": "สถาปัตย์",
+    "modeLabel": "มุมมอง",
+    "modeVertical": "แนวตั้ง",
+    "modeHorizontal": "แนวนอน",
+    "modeSide": "เคียงข้าง",
+    "aspectLabel": "สัดส่วน",
+    "aspectAuto": "อัตโนมัติ",
+    "fitLabel": "พอดี",
+    "fitCover": "เต็มกรอบ",
+    "fitContain": "ทั้งภาพ",
+    "showLabels": "ป้ายชื่อ",
+    "motionLabel": "กวาด",
+    "motionBounce": "ไป-กลับ",
+    "motionOnce": "ทางเดียว",
+    "durationLabel": "เวลา",
+    "play": "กวาดอัตโนมัติ",
+    "pause": "หยุด",
+    "swap": "สลับ",
+    "sliderAria": "ตำแหน่งแถบเปรียบเทียบ",
+    "exportLabel": "ส่งออก · ไม่มีลายน้ำ",
+    "exportGif": "ส่งออก GIF",
+    "exportVideo": "ส่งออกวิดีโอ",
+    "exportPng": "บันทึก PNG",
+    "share": "แชร์",
+    "cancel": "ยกเลิก",
+    "privacyLine": "ทำในเครื่อง · ไม่อัปโหลด · ไม่มีลายน้ำ",
+    "rendering": "กำลังสร้าง…",
+    "encodingGif": "กำลังแปลง GIF…",
+    "recordingVideo": "กำลังบันทึก…",
+    "exportedGif": "บันทึก GIF แล้ว",
+    "exportedVideo": "บันทึกวิดีโอแล้ว",
+    "exportedPng": "บันทึก PNG แล้ว",
+    "exportCancelled": "ยกเลิกแล้ว",
+    "exportFailed": "ส่งออกไม่สำเร็จ",
+    "videoUnsupported": "ไม่รองรับการอัดวิดีโอ โปรดใช้ GIF หรือ PNG",
+    "imagesLoaded": "โหลดรูปแล้ว",
+    "imageLoadFailed": "ไม่สามารถอ่านรูปได้",
+    "swapped": "สลับรูปก่อนและหลังแล้ว",
+    "resetDone": "รีเซ็ตเป็นตัวอย่างแล้ว",
+    "helpIntro": "อัปโหลดรูปสองใบเพื่อเทียบด้วยแถบเลื่อน แล้วส่งออก GIF เคลื่อนไหว วิดีโอ (MP4/WebM) หรือ PNG แบบไม่มีลายน้ำได้ทันทีบนเครื่องของคุณ"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Zero-dependency GIF89a animated encoder with Median-Cut quantization,
+// optional 4x4 Bayer ordered dithering, 15-bit LUT color lookup, and LZW compression.
+// Supports cooperative yielding and cancellation via AbortSignal.
+(function (global) {
+  const BAYER_4 = [
+     0,  8,  2, 10,
+    12,  4, 14,  6,
+     3, 11,  1,  9,
+    15,  7, 13,  5
+  ];
+
+  function createByteWriter() {
+    let buf = new Uint8Array(65536);
+    let len = 0;
+    function ensure(extra) {
+      if (len + extra <= buf.length) return;
+      let nextLen = buf.length;
+      while (nextLen < len + extra) nextLen <<= 1;
+      const next = new Uint8Array(nextLen);
+      next.set(buf.subarray(0, len));
+      buf = next;
+    }
+    return {
+      byte(v) { ensure(1); buf[len++] = v & 0xff; },
+      word(v) { ensure(2); buf[len++] = v & 0xff; buf[len++] = (v >>> 8) & 0xff; },
+      bytes(arr, offset = 0, count = arr.length - offset) {
+        ensure(count);
+        buf.set(arr.subarray(offset, offset + count), len);
+        len += count;
+      },
+      ascii(str) {
+        ensure(str.length);
+        for (let i = 0; i < str.length; i++) buf[len++] = str.charCodeAt(i) & 0x7f;
+      },
+      subBlocks(data) {
+        let pos = 0;
+        while (pos < data.length) {
+          const n = Math.min(255, data.length - pos);
+          ensure(n + 1);
+          buf[len++] = n;
+          buf.set(data.subarray(pos, pos + n), len);
+          len += n;
+          pos += n;
+        }
+        ensure(1);
+        buf[len++] = 0;
+      },
+      finish() { return buf.subarray(0, len); }
+    };
+  }
+
+  function medianCutPalette(rgba, width, height, maxColors = 256) {
+    const total = width * height;
+    const step = Math.max(1, Math.floor(total / 16384));
+    const samples = [];
+    for (let i = 0; i < total; i += step) {
+      const p = i << 2;
+      samples.push((rgba[p] << 16) | (rgba[p + 1] << 8) | rgba[p + 2]);
+    }
+    if (!samples.length) samples.push(0);
+
+    function makeBox(arr) {
+      let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
+      for (let i = 0; i < arr.length; i++) {
+        const c = arr[i];
+        const r = (c >>> 16) & 255;
+        const g = (c >>> 8) & 255;
+        const b = c & 255;
+        if (r < rMin) rMin = r; if (r > rMax) rMax = r;
+        if (g < gMin) gMin = g; if (g > gMax) gMax = g;
+        if (b < bMin) bMin = b; if (b > bMax) bMax = b;
+      }
+      const rSpan = rMax - rMin;
+      const gSpan = gMax - gMin;
+      const bSpan = bMax - bMin;
+      const channel = rSpan >= gSpan && rSpan >= bSpan ? 0 : (gSpan >= bSpan ? 1 : 2);
+      const span = Math.max(rSpan, gSpan, bSpan);
+      return { arr, channel, span };
+    }
+
+    const boxes = [makeBox(samples)];
+    while (boxes.length < maxColors) {
+      let bestIdx = -1;
+      let bestScore = -1;
+      for (let i = 0; i < boxes.length; i++) {
+        const box = boxes[i];
+        if (box.arr.length < 2 || box.span === 0) continue;
+        // Weight range slightly by sqrt(population) for crisp shadows and gradients.
+        const score = box.span * Math.sqrt(box.arr.length);
+        if (score > bestScore) { bestScore = score; bestIdx = i; }
+      }
+      if (bestIdx === -1) break;
+      const box = boxes[bestIdx];
+      const shift = box.channel === 0 ? 16 : (box.channel === 1 ? 8 : 0);
+      box.arr.sort((a, b) => ((a >>> shift) & 255) - ((b >>> shift) & 255));
+      const mid = box.arr.length >>> 1;
+      boxes.splice(bestIdx, 1, makeBox(box.arr.slice(0, mid)), makeBox(box.arr.slice(mid)));
+    }
+
+    const palette = new Uint8Array(256 * 3);
+    const count = Math.min(256, boxes.length);
+    for (let i = 0; i < count; i++) {
+      const arr = boxes[i].arr;
+      let rs = 0, gs = 0, bs = 0;
+      for (let j = 0; j < arr.length; j++) {
+        const c = arr[j];
+        rs += (c >>> 16) & 255;
+        gs += (c >>> 8) & 255;
+        bs += c & 255;
+      }
+      const n = arr.length || 1;
+      palette[i * 3] = Math.round(rs / n);
+      palette[i * 3 + 1] = Math.round(gs / n);
+      palette[i * 3 + 2] = Math.round(bs / n);
+    }
+    return { palette, count };
+  }
+
+  function mapPixels(rgba, width, height, palette, colorCount, dither = true) {
+    const out = new Uint8Array(width * height);
+    const lut = new Int16Array(32768);
+    lut.fill(-1);
+
+    function nearest(r, g, b) {
+      const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      const cached = lut[key];
+      if (cached !== -1) return cached;
+      let best = 0;
+      let bestDist = 0x7fffffff;
+      for (let i = 0; i < colorCount; i++) {
+        const o = i * 3;
+        const dr = r - palette[o];
+        const dg = g - palette[o + 1];
+        const db = b - palette[o + 2];
+        // Perceptual luma-weighted squared distance.
+        const d = dr * dr * 3 + dg * dg * 4 + db * db * 2;
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+          if (d === 0) break;
+        }
+      }
+      lut[key] = best;
+      return best;
+    }
+
+    const strength = dither ? 14 : 0;
+    for (let y = 0; y < height; y++) {
+      const rowOffset = y * width;
+      const bRow = (y & 3) << 2;
+      for (let x = 0; x < width; x++) {
+        const idx = rowOffset + x;
+        const p = idx << 2;
+        let r = rgba[p];
+        let g = rgba[p + 1];
+        let b = rgba[p + 2];
+        if (strength) {
+          const bias = ((BAYER_4[bRow + (x & 3)] + 0.5) / 16 - 0.5) * strength;
+          r = r + bias; r = r < 0 ? 0 : (r > 255 ? 255 : r | 0);
+          g = g + bias; g = g < 0 ? 0 : (g > 255 ? 255 : g | 0);
+          b = b + bias; b = b < 0 ? 0 : (b > 255 ? 255 : b | 0);
+        }
+        out[idx] = nearest(r, g, b);
+      }
+    }
+    return out;
+  }
+
+  function lzwEncode(indices, minCodeSize = 8) {
+    const clearCode = 1 << minCodeSize;
+    const eoiCode = clearCode + 1;
+    let codeSize = minCodeSize + 1;
+    let nextCode = eoiCode + 1;
+
+    // Open-addressing hash table for (prefix << 8) | k -> code.
+    const TABLE_SIZE = 16384;
+    const TABLE_MASK = TABLE_SIZE - 1;
+    const keys = new Int32Array(TABLE_SIZE);
+    const vals = new Int16Array(TABLE_SIZE);
+    keys.fill(-1);
+
+    const out = new Uint8Array(Math.max(1024, indices.length));
+    let outLen = 0;
+    let acc = 0;
+    let accBits = 0;
+
+    function grow() {
+      // Ensure room for flushing up to 4 bytes.
+      if (outLen + 4 <= out.length) return;
+      throw new Error('grow');
+    }
+
+    let dynOut = out;
+    function ensureOut(extra) {
+      if (outLen + extra <= dynOut.length) return;
+      const next = new Uint8Array(dynOut.length << 1);
+      next.set(dynOut.subarray(0, outLen));
+      dynOut = next;
+    }
+
+    function emit(code) {
+      acc |= code << accBits;
+      accBits += codeSize;
+      ensureOut(4);
+      while (accBits >= 8) {
+        dynOut[outLen++] = acc & 255;
+        acc >>>= 8;
+        accBits -= 8;
+      }
+    }
+
+    function resetTable() {
+      keys.fill(-1);
+      nextCode = eoiCode + 1;
+      codeSize = minCodeSize + 1;
+    }
+
+    void grow;
+    emit(clearCode);
+    let prefix = indices[0];
+
+    for (let i = 1; i < indices.length; i++) {
+      const k = indices[i];
+      const key = (prefix << 8) | k;
+      let slot = ((key * 2654435761) >>> 18) & TABLE_MASK;
+      let found = -1;
+      while (keys[slot] !== -1) {
+        if (keys[slot] === key) { found = vals[slot]; break; }
+        slot = (slot + 1) & TABLE_MASK;
+      }
+      if (found !== -1) {
+        prefix = found;
+      } else {
+        emit(prefix);
+        if (nextCode < 4096) {
+          keys[slot] = key;
+          vals[slot] = nextCode++;
+          if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+        } else {
+          emit(clearCode);
+          resetTable();
+        }
+        prefix = k;
+      }
+    }
+
+    emit(prefix);
+    emit(eoiCode);
+    if (accBits > 0) {
+      ensureOut(1);
+      dynOut[outLen++] = acc & 255;
+    }
+    return dynOut.subarray(0, outLen);
+  }
+
+  function createGifEncoder(width, height, options = {}) {
+    const w = Math.max(1, width | 0);
+    const h = Math.max(1, height | 0);
+    const loop = options.loop !== undefined ? options.loop : 0; // 0 = forever
+    const dither = options.dither !== false;
+    const writer = createByteWriter();
+
+    // Header
+    writer.ascii('GIF89a');
+    // Logical Screen Descriptor (no global color table; each frame brings a local table)
+    writer.word(w);
+    writer.word(h);
+    writer.byte(0x70); // GCT flag = 0, color resolution = 7 (8-bit)
+    writer.byte(0x00); // background color index
+    writer.byte(0x00); // pixel aspect ratio
+
+    // NETSCAPE2.0 looping extension
+    if (loop >= 0) {
+      writer.byte(0x21);
+      writer.byte(0xff);
+      writer.byte(0x0b);
+      writer.ascii('NETSCAPE2.0');
+      writer.byte(0x03);
+      writer.byte(0x01);
+      writer.word(loop);
+      writer.byte(0x00);
+    }
+
+    return {
+      addFrame(rgba, delayMs = 66) {
+        if (rgba.length < w * h * 4) throw new Error('Invalid RGBA frame length');
+        const delayCs = Math.max(2, Math.round(delayMs / 10));
+        const { palette, count } = medianCutPalette(rgba, w, h, 256);
+        const indices = mapPixels(rgba, w, h, palette, count, dither);
+        const lzw = lzwEncode(indices, 8);
+
+        // Graphic Control Extension
+        writer.byte(0x21);
+        writer.byte(0xf9);
+        writer.byte(0x04);
+        writer.byte(0x04); // disposal = 1 (do not dispose)
+        writer.word(delayCs);
+        writer.byte(0x00);
+        writer.byte(0x00);
+
+        // Image Descriptor (with Local Color Table: 256 colors -> 0x87)
+        writer.byte(0x2c);
+        writer.word(0);
+        writer.word(0);
+        writer.word(w);
+        writer.word(h);
+        writer.byte(0x87);
+
+        writer.bytes(palette);
+        writer.byte(8); // LZW minimum code size
+        writer.subBlocks(lzw);
+      },
+      finish() {
+        writer.byte(0x3b); // Trailer
+        return writer.finish();
+      }
+    };
+  }
+
+  global.GifEncoder = { createGifEncoder };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+
+// Procedural photographic-style sample scenes (no external images, instant offline load).
+// Each scene renders an ungraded "Before" canvas and a graded "After" canvas.
+(function (global) {
+  function seededRandom(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function addSubtleGrain(ctx, w, h, amount, seed) {
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    const rng = seededRandom(seed);
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (rng() - 0.5) * amount;
+      d[i] = Math.min(255, Math.max(0, d[i] + n));
+      d[i + 1] = Math.min(255, Math.max(0, d[i + 1] + n));
+      d[i + 2] = Math.min(255, Math.max(0, d[i + 2] + n));
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function drawSunset(ctx, w, h, graded) {
+    const horizon = h * 0.62;
+    const rng = seededRandom(42);
+
+    // Sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    if (graded) {
+      sky.addColorStop(0.0, '#162844');
+      sky.addColorStop(0.32, '#3a486e');
+      sky.addColorStop(0.62, '#a95858');
+      sky.addColorStop(0.86, '#e28f52');
+      sky.addColorStop(1.0, '#f8d089');
+    } else {
+      sky.addColorStop(0.0, '#6a7482');
+      sky.addColorStop(0.38, '#858a91');
+      sky.addColorStop(0.68, '#a49b99');
+      sky.addColorStop(0.9, '#b9ae9e');
+      sky.addColorStop(1.0, '#c8bfa9');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizon + 2);
+
+    // Sun glow
+    const sunX = w * 0.63;
+    const sunY = horizon - h * 0.04;
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, w * 0.01, sunX, sunY, w * 0.38);
+    if (graded) {
+      sunGlow.addColorStop(0, 'rgba(255, 244, 210, 0.96)');
+      sunGlow.addColorStop(0.14, 'rgba(255, 200, 120, 0.62)');
+      sunGlow.addColorStop(0.45, 'rgba(232, 118, 72, 0.20)');
+      sunGlow.addColorStop(1, 'rgba(232, 118, 72, 0)');
+    } else {
+      sunGlow.addColorStop(0, 'rgba(222, 220, 210, 0.7)');
+      sunGlow.addColorStop(0.18, 'rgba(204, 199, 188, 0.32)');
+      sunGlow.addColorStop(1, 'rgba(180, 176, 168, 0)');
+    }
+    ctx.fillStyle = sunGlow;
+    ctx.fillRect(0, 0, w, horizon + 2);
+
+    // Sun disc
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, w * 0.036, 0, Math.PI * 2);
+    ctx.fillStyle = graded ? '#fff5dc' : '#dedbd0';
+    ctx.fill();
+
+    // Soft layered clouds
+    for (let i = 0; i < 22; i++) {
+      const cx = rng() * w;
+      const cy = h * (0.08 + rng() * 0.42);
+      const cw = w * (0.1 + rng() * 0.22);
+      const ch = h * (0.016 + rng() * 0.032);
+      const g = ctx.createRadialGradient(cx, cy, cw * 0.08, cx, cy, cw);
+      if (graded) {
+        const warm = cy > h * 0.28;
+        g.addColorStop(0, warm ? 'rgba(255, 198, 138, 0.36)' : 'rgba(120, 92, 118, 0.30)');
+        g.addColorStop(0.55, warm ? 'rgba(208, 102, 86, 0.16)' : 'rgba(54, 62, 92, 0.16)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+      } else {
+        g.addColorStop(0, 'rgba(196, 194, 188, 0.26)');
+        g.addColorStop(1, 'rgba(160, 160, 160, 0)');
+      }
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, ch / cw);
+      ctx.beginPath();
+      ctx.arc(0, 0, cw, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Distant coastal mountain ranges
+    function ridge(yBase, amp, freq, phase, color) {
+      ctx.beginPath();
+      ctx.moveTo(0, horizon + 2);
+      for (let x = 0; x <= w; x += Math.max(4, w / 160)) {
+        const t = x / w;
+        const y = yBase
+          - Math.sin(t * Math.PI * freq + phase) * amp
+          - Math.sin(t * Math.PI * (freq * 2.3) + phase * 1.9) * (amp * 0.42)
+          - Math.cos(t * Math.PI * (freq * 4.8) + phase * 0.7) * (amp * 0.18);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, horizon + 2);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    ridge(horizon - h * 0.04, h * 0.085, 1.8, 0.6, graded ? '#4a3a54' : '#7b7c80');
+    ridge(horizon - h * 0.015, h * 0.06, 2.5, 2.3, graded ? '#282236' : '#65676b');
+
+    // Sea surface
+    const sea = ctx.createLinearGradient(0, horizon, 0, h);
+    if (graded) {
+      sea.addColorStop(0.0, '#d88b5a');
+      sea.addColorStop(0.18, '#6e4756');
+      sea.addColorStop(0.55, '#253147');
+      sea.addColorStop(1.0, '#0f1622');
+    } else {
+      sea.addColorStop(0.0, '#a59e96');
+      sea.addColorStop(0.24, '#7d7e81');
+      sea.addColorStop(0.65, '#62666b');
+      sea.addColorStop(1.0, '#4d5157');
+    }
+    ctx.fillStyle = sea;
+    ctx.fillRect(0, horizon, w, h - horizon);
+
+    // Horizontal shimmer reflections across water
+    for (let i = 0; i < 150; i++) {
+      const f = i / 150;
+      const y = horizon + Math.pow(f, 1.65) * (h - horizon);
+      const spread = w * (0.04 + f * 0.24);
+      const rx = sunX + (rng() - 0.5) * spread;
+      const rw = w * (0.018 + rng() * (0.05 + f * 0.1));
+      const rh = Math.max(1, h * (0.0018 + f * 0.0035));
+      ctx.fillStyle = graded
+        ? `rgba(255, ${185 + Math.floor(rng() * 55)}, ${110 + Math.floor(rng() * 75)}, ${0.42 - f * 0.25})`
+        : `rgba(205, 202, 196, ${0.24 - f * 0.14})`;
+      ctx.fillRect(rx - rw / 2, y, rw, rh);
+    }
+
+    // Subtle dark foreground headland
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.78);
+    ctx.quadraticCurveTo(w * 0.18, h * 0.73, w * 0.34, h * 0.87);
+    ctx.quadraticCurveTo(w * 0.42, h * 0.94, w * 0.46, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fillStyle = graded ? '#121218' : '#4a4c50';
+    ctx.fill();
+
+    // Soft vignette on graded version
+    if (graded) {
+      const vig = ctx.createRadialGradient(w * 0.52, h * 0.48, w * 0.25, w * 0.5, h * 0.5, w * 0.75);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(8,12,20,0.42)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    addSubtleGrain(ctx, w, h, graded ? 6 : 11, graded ? 101 : 202);
+  }
+
+  function drawMist(ctx, w, h, graded) {
+    const rng = seededRandom(77);
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+    if (graded) {
+      sky.addColorStop(0, '#1e3440');
+      sky.addColorStop(0.52, '#4f7a85');
+      sky.addColorStop(1, '#cfe0de');
+    } else {
+      sky.addColorStop(0, '#8d9699');
+      sky.addColorStop(0.55, '#a8afb0');
+      sky.addColorStop(1, '#c8cdcc');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    const layers = graded
+      ? ['#688d96', '#466a73', '#2e4d54', '#1d3439', '#112024']
+      : ['#a4a9aa', '#929798', '#808586', '#6d7273', '#5c6061'];
+
+    layers.forEach((col, idx) => {
+      const yBase = h * (0.34 + idx * 0.13);
+      const amp = h * (0.14 - idx * 0.015);
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += Math.max(4, w / 160)) {
+        const t = x / w;
+        const peak = Math.sin(t * Math.PI * (1.5 + idx * 0.6) + idx * 1.9) * amp
+          + Math.abs(Math.sin(t * Math.PI * (3.2 + idx * 0.4) + idx * 0.7)) * amp * 0.55
+          - Math.cos(t * Math.PI * 6.4 + idx) * amp * 0.14;
+        ctx.lineTo(x, yBase - peak);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+
+      // Atmospheric mist band between ridges
+      const mist = ctx.createLinearGradient(0, yBase - h * 0.06, 0, yBase + h * 0.12);
+      if (graded) {
+        mist.addColorStop(0, 'rgba(218, 234, 232, 0)');
+        mist.addColorStop(0.55, `rgba(218, 234, 232, ${0.34 - idx * 0.05})`);
+        mist.addColorStop(1, 'rgba(218, 234, 232, 0)');
+      } else {
+        mist.addColorStop(0, 'rgba(210, 212, 211, 0)');
+        mist.addColorStop(0.55, `rgba(205, 207, 206, ${0.46 - idx * 0.04})`);
+        mist.addColorStop(1, 'rgba(210, 212, 211, 0)');
+      }
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, yBase - h * 0.06, w, h * 0.18);
+    });
+
+    // Pine silhouettes along nearest ridge
+    const treeCol = graded ? '#0d191c' : '#4e5253';
+    ctx.fillStyle = treeCol;
+    for (let i = 0; i < 46; i++) {
+      const x = rng() * w;
+      const base = h * (0.86 + rng() * 0.14);
+      const th = h * (0.06 + rng() * 0.12);
+      const tw = th * 0.24;
+      ctx.beginPath();
+      ctx.moveTo(x, base - th);
+      ctx.lineTo(x - tw, base);
+      ctx.lineTo(x + tw, base);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    if (graded) {
+      const sun = ctx.createRadialGradient(w * 0.28, h * 0.22, 0, w * 0.28, h * 0.22, w * 0.45);
+      sun.addColorStop(0, 'rgba(255, 246, 224, 0.32)');
+      sun.addColorStop(0.45, 'rgba(215, 236, 232, 0.1)');
+      sun.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sun;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    addSubtleGrain(ctx, w, h, graded ? 5 : 10, graded ? 303 : 404);
+  }
+
+  function drawArch(ctx, w, h, graded) {
+    // Sky backdrop
+    const sky = ctx.createLinearGradient(0, 0, w, h);
+    if (graded) {
+      sky.addColorStop(0, '#0f0f10');
+      sky.addColorStop(0.6, '#262629');
+      sky.addColorStop(1, '#58585c');
+    } else {
+      sky.addColorStop(0, '#78889b');
+      sky.addColorStop(0.65, '#9eaab6');
+      sky.addColorStop(1, '#c8ccd0');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle sunlit diagonal shaft
+    const shaft = ctx.createLinearGradient(0, 0, w * 0.72, h * 0.85);
+    shaft.addColorStop(0, graded ? 'rgba(255,255,255,0.22)' : 'rgba(245,238,220,0.16)');
+    shaft.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = shaft;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w * 0.56, 0);
+    ctx.lineTo(w, h);
+    ctx.lineTo(w * 0.2, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Left sunlit concrete tower
+    ctx.fillStyle = graded ? '#e6e6e3' : '#c6c0b8';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.14, h * 0.18);
+    ctx.lineTo(w * 0.48, h * 0.06);
+    ctx.lineTo(w * 0.48, h);
+    ctx.lineTo(w * 0.14, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Shaded side plane
+    ctx.fillStyle = graded ? '#232326' : '#7c7e82';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.48, h * 0.06);
+    ctx.lineTo(w * 0.76, h * 0.26);
+    ctx.lineTo(w * 0.76, h);
+    ctx.lineTo(w * 0.48, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Architectural concrete ribs & window recesses
+    const rows = 10;
+    for (let i = 0; i < rows; i++) {
+      const f = i / rows;
+      const yTopL = h * (0.20 + f * 0.72);
+      const yTopC = h * (0.08 + f * 0.84);
+      const yTopR = h * (0.28 + f * 0.64);
+      const barH = Math.max(2, h * (0.012 + f * 0.012));
+
+      // Lit face mullions
+      ctx.fillStyle = graded ? 'rgba(22,22,24,0.88)' : 'rgba(92,94,98,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.14, yTopL);
+      ctx.lineTo(w * 0.48, yTopC);
+      ctx.lineTo(w * 0.48, yTopC + barH);
+      ctx.lineTo(w * 0.14, yTopL + barH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shadow face glazing
+      ctx.fillStyle = graded ? 'rgba(235,235,235,0.14)' : 'rgba(182,192,202,0.28)';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.50, yTopC + barH * 1.4);
+      ctx.lineTo(w * 0.74, yTopR + barH * 1.1);
+      ctx.lineTo(w * 0.74, yTopR + barH * 3.1);
+      ctx.lineTo(w * 0.50, yTopC + barH * 3.4);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Secondary foreground fin
+    ctx.fillStyle = graded ? '#111113' : '#585c62';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.68, h * 0.44);
+    ctx.lineTo(w, h * 0.28);
+    ctx.lineTo(w, h);
+    ctx.lineTo(w * 0.68, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle edge highlight on right fin
+    ctx.fillStyle = graded ? '#f0f0ed' : '#b8b3aa';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.68, h * 0.44);
+    ctx.lineTo(w * 0.695, h * 0.432);
+    ctx.lineTo(w * 0.695, h);
+    ctx.lineTo(w * 0.68, h);
+    ctx.closePath();
+    ctx.fill();
+
+    addSubtleGrain(ctx, w, h, graded ? 8 : 10, graded ? 505 : 606);
+  }
+
+  const scenes = [
+    { id: 'sunset', draw: drawSunset },
+    { id: 'mist', draw: drawMist },
+    { id: 'arch', draw: drawArch }
+  ];
+
+  const cache = new Map();
+
+  function getSamplePair(sceneId = 'sunset', width = 1280, height = 800) {
+    const key = `${sceneId}:${width}x${height}`;
+    if (cache.has(key)) return cache.get(key);
+    const scene = scenes.find(s => s.id === sceneId) || scenes[0];
+    const before = makeCanvas(width, height);
+    const after = makeCanvas(width, height);
+    scene.draw(before.getContext('2d'), width, height, false);
+    scene.draw(after.getContext('2d'), width, height, true);
+    const pair = { id: scene.id, before, after, width, height };
+    cache.set(key, pair);
+    return pair;
+  }
+
+  global.SampleScenes = { scenes, getSamplePair };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const APP_ID = 'before-after-wipe';
+const LANG_KEY = APP_ID + '.language';
+const PREF_KEY = APP_ID + '.prefs';
+
+const languageSelect = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const previewCanvas = el('previewCanvas');
+const previewCtx = previewCanvas.getContext('2d');
+const stage = el('stage');
+const sliderHandle = el('sliderHandle');
+const dropOverlay = el('dropOverlay');
+const beforeThumb = el('beforeThumb');
+const afterThumb = el('afterThumb');
+const beforeInput = el('beforeInput');
+const afterInput = el('afterInput');
+const beforeCard = el('beforeCard');
+const afterCard = el('afterCard');
+const beforeInfo = el('beforeInfo');
+const afterInfo = el('afterInfo');
+const posReadout = el('posReadout');
+const playBtn = el('playBtn');
+const playIcon = el('playIcon');
+const playLabel = el('playLabel');
+const swapBtn = el('swapBtn');
+const resetBtn = el('resetBtn');
+const aspectSelect = el('aspectSelect');
+const fitSelect = el('fitSelect');
+const labelsToggle = el('labelsToggle');
+const exportGifBtn = el('exportGifBtn');
+const exportVideoBtn = el('exportVideoBtn');
+const exportVideoLabel = el('exportVideoLabel');
+const exportPngBtn = el('exportPngBtn');
+const shareBtn = el('shareBtn');
+const exportActions = el('exportActions');
+const exportProgress = el('exportProgress');
+const progressText = el('progressText');
+const progressPct = el('progressPct');
+const progressFill = el('progressFill');
+const cancelExportBtn = el('cancelExportBtn');
+
+const MAX_PREVIEW_SIDE = 1600;
+const MAX_VIDEO_SIDE = 1080;
+const MAX_GIF_SIDE = 640;
+
+let toastTimer = 0;
+function showToast(message, durationMs = 1800) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.textContent = String(message ?? '');
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+// Preferences (tolerant of corrupt stored values)
+const defaultPrefs = {
+  scene: 'sunset',
+  mode: 'vertical',
+  aspect: 'auto',
+  fit: 'cover',
+  showLabels: true,
+  motion: 'bounce',
+  duration: 3
+};
+
+function loadPrefs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('archive:before-after-wipe:v001:' + PREF_KEY) || '{}');
+    if (!raw || typeof raw !== 'object') return { ...defaultPrefs };
+    return {
+      scene: ['sunset', 'mist', 'arch'].includes(raw.scene) ? raw.scene : defaultPrefs.scene,
+      mode: ['vertical', 'horizontal', 'side'].includes(raw.mode) ? raw.mode : defaultPrefs.mode,
+      aspect: ['auto', '1:1', '4:5', '16:9', '9:16'].includes(raw.aspect) ? raw.aspect : defaultPrefs.aspect,
+      fit: ['cover', 'contain'].includes(raw.fit) ? raw.fit : defaultPrefs.fit,
+      showLabels: typeof raw.showLabels === 'boolean' ? raw.showLabels : defaultPrefs.showLabels,
+      motion: ['bounce', 'once'].includes(raw.motion) ? raw.motion : defaultPrefs.motion,
+      duration: [2, 3, 5].includes(Number(raw.duration)) ? Number(raw.duration) : defaultPrefs.duration
+    };
+  } catch {
+    return { ...defaultPrefs };
+  }
+}
+
+const state = loadPrefs();
+let position = 0.5;
+let playing = false;
+let playRaf = 0;
+let playStart = 0;
+let isBusy = false;
+let exportCancelled = false;
+let activeRecorder = null;
+let lastExportedFile = null;
+let hasCustomImages = false;
+let beforeSource = null; // { canvas, width, height, name, custom }
+let afterSource = null;
+let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { langChoice ||= matchLanguage(localStorage.getItem('archive:before-after-wipe:v001:' + LANG_KEY)); } catch {}
+
+function savePrefs() {
+  try {
+    localStorage.setItem('archive:before-after-wipe:v001:' + PREF_KEY, JSON.stringify({
+      scene: state.scene,
+      mode: state.mode,
+      aspect: state.aspect,
+      fit: state.fit,
+      showLabels: state.showLabels,
+      motion: state.motion,
+      duration: state.duration
+    }));
+  } catch {}
+}
+
+function currentLang() {
+  return langChoice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function tr(key) {
+  const code = currentLang();
+  return (messages[code] && messages[code][key]) || messages.en[key] || key;
+}
+
+// Detect best native video recorder MIME type (zero FFmpeg / zero COOP-COEP).
+function detectVideoFormat() {
+  if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) return null;
+  const candidates = [
+    { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4', label: 'MP4' },
+    { mime: 'video/mp4', ext: 'mp4', label: 'MP4' },
+    { mime: 'video/webm;codecs=vp9', ext: 'webm', label: 'WebM' },
+    { mime: 'video/webm;codecs=vp8', ext: 'webm', label: 'WebM' },
+    { mime: 'video/webm', ext: 'webm', label: 'WebM' }
+  ];
+  for (const c of candidates) {
+    try {
+      if (MediaRecorder.isTypeSupported(c.mime)) return c;
+    } catch {}
+  }
+  return null;
+}
+
+const videoFormat = detectVideoFormat();
+
+// Language init
+el('version').textContent = RELEASE + ' · Beta';
+languageSelect.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) languageSelect.add(new Option(text.name, code));
+
+function updateVideoButtonText() {
+  const base = tr('exportVideo');
+  exportVideoLabel.textContent = videoFormat ? `${base} (${videoFormat.label})` : base;
+  exportVideoBtn.disabled = !videoFormat;
+  if (!videoFormat) exportVideoBtn.title = tr('videoUnsupported');
+  else exportVideoBtn.title = '';
+}
+
+function updatePlayButtonUI() {
+  playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  playLabel.textContent = playing ? tr('pause') : tr('play');
+  playIcon.innerHTML = playing
+    ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
+    : '<polygon points="6 4 20 12 6 20 6 4"/>';
+}
+
+function sceneLabel(id) {
+  return tr(id === 'mist' ? 'sceneMist' : (id === 'arch' ? 'sceneArch' : 'sceneSunset'));
+}
+
+function updateSourceInfo() {
+  if (beforeSource) {
+    beforeInfo.textContent = beforeSource.custom
+      ? `${beforeSource.name} · ${beforeSource.width}×${beforeSource.height}`
+      : sceneLabel(state.scene);
+  }
+  if (afterSource) {
+    afterInfo.textContent = afterSource.custom
+      ? `${afterSource.name} · ${afterSource.width}×${afterSource.height}`
+      : sceneLabel(state.scene);
+  }
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.appTitle;
+  languageSelect.options[0].textContent = t.auto;
+  languageSelect.value = langChoice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  sliderHandle.setAttribute('aria-label', t.sliderAria);
+  aspectSelect.setAttribute('aria-label', t.aspectLabel);
+  fitSelect.setAttribute('aria-label', t.fitLabel);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key]) node.textContent = t[key];
+  }
+  updatePlayButtonUI();
+  updateVideoButtonText();
+  updateSourceInfo();
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: APP_ID, v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderPreview();
+}
+
+languageSelect.onchange = () => {
+  langChoice = matchLanguage(languageSelect.value);
+  try {
+    if (langChoice) localStorage.setItem('archive:before-after-wipe:v001:' + LANG_KEY, langChoice);
+    else localStorage.removeItem('archive:before-after-wipe:v001:' + LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!langChoice) translate();
+});
+el('help').onclick = () => dialog.showModal();
+
+// Sample loading
+function loadSample(sceneId) {
+  state.scene = sceneId;
+  const pair = SampleScenes.getSamplePair(sceneId, 1280, 800);
+  beforeSource = { canvas: pair.before, width: pair.width, height: pair.height, name: sceneId, custom: false };
+  afterSource = { canvas: pair.after, width: pair.width, height: pair.height, name: sceneId, custom: false };
+  hasCustomImages = false;
+  lastExportedFile = null;
+  shareBtn.hidden = true;
+  syncActiveControls();
+  drawThumb(beforeThumb, beforeSource.canvas);
+  drawThumb(afterThumb, afterSource.canvas);
+  updateSourceInfo();
+  renderPreview();
+  savePrefs();
+}
+
+function drawThumb(canvas, src) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#0e0f11';
+  ctx.fillRect(0, 0, w, h);
+  drawImageFit(ctx, src, 0, 0, w, h, 'cover');
+}
+
+function drawImageFit(ctx, src, x, y, w, h, fit) {
+  const sw = src.width || src.naturalWidth || 1;
+  const sh = src.height || src.naturalHeight || 1;
+  const scale = fit === 'contain' ? Math.min(w / sw, h / sh) : Math.max(w / sw, h / sh);
+  const dw = sw * scale;
+  const dh = sh * scale;
+  const dx = x + (w - dw) / 2;
+  const dy = y + (h - dh) / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  if (fit === 'contain') {
+    ctx.fillStyle = '#0e0f11';
+    ctx.fillRect(x, y, w, h);
+  }
+  ctx.drawImage(src, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+function getOutputRatio() {
+  if (state.aspect === '1:1') return 1;
+  if (state.aspect === '4:5') return 4 / 5;
+  if (state.aspect === '16:9') return 16 / 9;
+  if (state.aspect === '9:16') return 9 / 16;
+  const base = beforeSource || afterSource;
+  if (!base) return 16 / 10;
+  const r = base.width / Math.max(1, base.height);
+  return Math.max(0.45, Math.min(2.4, r));
+}
+
+function getCanvasSize(maxLongEdge) {
+  const ratio = getOutputRatio();
+  let w, h;
+  if (state.mode === 'side') {
+    const halfRatio = Math.max(0.45, Math.min(2.0, ratio));
+    const totalRatio = halfRatio * 2;
+    if (totalRatio >= 1) { w = maxLongEdge; h = Math.round(maxLongEdge / totalRatio); }
+    else { h = maxLongEdge; w = Math.round(maxLongEdge * totalRatio); }
+  } else {
+    if (ratio >= 1) { w = maxLongEdge; h = Math.round(maxLongEdge / ratio); }
+    else { h = maxLongEdge; w = Math.round(maxLongEdge * ratio); }
+  }
+  // Even dimensions for MP4 H.264 compatibility.
+  w = Math.max(64, w & ~1);
+  h = Math.max(64, h & ~1);
+  return { w, h };
+}
+
+function drawBadge(ctx, text, x, y, alignRight, canvasW) {
+  const fontSize = Math.max(12, Math.round(canvasW * 0.024));
+  ctx.save();
+  ctx.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
+  const padX = Math.round(fontSize * 0.72);
+  const padY = Math.round(fontSize * 0.42);
+  const metrics = ctx.measureText(text);
+  const bw = Math.ceil(metrics.width + padX * 2);
+  const bh = Math.ceil(fontSize + padY * 2);
+  const bx = alignRight ? x - bw : x;
+  const r = Math.round(bh / 2);
+
+  ctx.fillStyle = 'rgba(18, 19, 22, 0.72)';
+  ctx.beginPath();
+  ctx.moveTo(bx + r, y);
+  ctx.arcTo(bx + bw, y, bx + bw, y + bh, r);
+  ctx.arcTo(bx + bw, y + bh, bx, y + bh, r);
+  ctx.arcTo(bx, y + bh, bx, y, r);
+  ctx.arcTo(bx, y, bx + bw, y, r);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText(text, bx + padX, y + bh / 2 + 0.5);
+  ctx.restore();
+}
+
+function drawFrame(ctx, w, h, pos, includeDivider) {
+  if (!beforeSource || !afterSource) return;
+  ctx.fillStyle = '#0e0f11';
+  ctx.fillRect(0, 0, w, h);
+
+  const clamped = Math.max(0, Math.min(1, pos));
+  const margin = Math.max(10, Math.round(Math.min(w, h) * 0.028));
+
+  if (state.mode === 'side') {
+    const gap = Math.max(2, Math.round(w * 0.004));
+    const paneW = Math.floor((w - gap) / 2);
+    drawImageFit(ctx, beforeSource.canvas, 0, 0, paneW, h, state.fit);
+    drawImageFit(ctx, afterSource.canvas, paneW + gap, 0, w - paneW - gap, h, state.fit);
+    if (state.showLabels) {
+      drawBadge(ctx, tr('before'), margin, margin, false, w);
+      drawBadge(ctx, tr('after'), w - margin, margin, true, w);
+    }
+    return;
+  }
+
+  // Draw After full canvas, then clip Before to slider position.
+  drawImageFit(ctx, afterSource.canvas, 0, 0, w, h, state.fit);
+  ctx.save();
+  ctx.beginPath();
+  if (state.mode === 'horizontal') {
+    ctx.rect(0, 0, w, h * clamped);
+  } else {
+    ctx.rect(0, 0, w * clamped, h);
+  }
+  ctx.clip();
+  drawImageFit(ctx, beforeSource.canvas, 0, 0, w, h, state.fit);
+  ctx.restore();
+
+  if (state.showLabels) {
+    if (state.mode === 'horizontal') {
+      if (clamped > 0.14) drawBadge(ctx, tr('before'), margin, margin, false, w);
+      if (clamped < 0.86) {
+        const fontSize = Math.max(12, Math.round(w * 0.024));
+        const bh = Math.ceil(fontSize + Math.round(fontSize * 0.42) * 2);
+        drawBadge(ctx, tr('after'), margin, h - margin - bh, false, w);
+      }
+    } else {
+      if (clamped > 0.14) drawBadge(ctx, tr('before'), margin, margin, false, w);
+      if (clamped < 0.86) drawBadge(ctx, tr('after'), w - margin, margin, true, w);
+    }
+  }
+
+  if (includeDivider) {
+    const lineW = Math.max(2, Math.round(Math.min(w, h) * 0.0038));
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = Math.max(4, lineW * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+    if (state.mode === 'horizontal') {
+      const y = Math.round(h * clamped - lineW / 2);
+      ctx.fillRect(0, y, w, lineW);
+    } else {
+      const x = Math.round(w * clamped - lineW / 2);
+      ctx.fillRect(x, 0, lineW, h);
+    }
+    ctx.restore();
+  }
+}
+
+function updateHandleDOM() {
+  const pct = Math.round(position * 100);
+  posReadout.textContent = `${pct}%`;
+  sliderHandle.setAttribute('aria-valuenow', String(pct));
+  stage.dataset.mode = state.mode;
+  if (state.mode === 'horizontal') {
+    sliderHandle.style.left = '0';
+    sliderHandle.style.top = `${position * 100}%`;
+  } else {
+    sliderHandle.style.top = '0';
+    sliderHandle.style.left = `${position * 100}%`;
+  }
+}
+
+function renderPreview() {
+  const { w, h } = getCanvasSize(960);
+  if (previewCanvas.width !== w || previewCanvas.height !== h) {
+    previewCanvas.width = w;
+    previewCanvas.height = h;
+  }
+  drawFrame(previewCtx, w, h, position, false);
+  updateHandleDOM();
+}
+
+function setPosition(next) {
+  position = Math.max(0, Math.min(1, next));
+  drawFrame(previewCtx, previewCanvas.width, previewCanvas.height, position, false);
+  updateHandleDOM();
+}
+
+// Sweep curve: smooth sine easing with brief hold at ends for visual clarity.
+function easeInOutSine(t) {
+  return 0.5 - 0.5 * Math.cos(Math.PI * t);
+}
+
+function sweepPositionAt(normT, motion) {
+  const t = Math.max(0, Math.min(1, normT));
+  if (motion === 'once') {
+    if (t < 0.08) return 0.06;
+    if (t > 0.92) return 0.94;
+    return 0.06 + easeInOutSine((t - 0.08) / 0.84) * 0.88;
+  }
+  // Bounce: 0.08 -> 0.92 -> 0.08
+  if (t < 0.06 || t > 0.94) return 0.08;
+  if (t <= 0.5) return 0.08 + easeInOutSine((t - 0.06) / 0.44) * 0.84;
+  return 0.92 - easeInOutSine((t - 0.5) / 0.44) * 0.84;
+}
+
+function stopPlayback() {
+  playing = false;
+  if (playRaf) cancelAnimationFrame(playRaf);
+  playRaf = 0;
+  updatePlayButtonUI();
+}
+
+function startPlayback() {
+  if (state.mode === 'side') {
+    state.mode = 'vertical';
+    syncActiveControls();
+    renderPreview();
+    savePrefs();
+  }
+  playing = true;
+  playStart = performance.now();
+  updatePlayButtonUI();
+  const durMs = state.duration * 1000;
+  function tick(now) {
+    if (!playing) return;
+    const elapsed = (now - playStart) % durMs;
+    setPosition(sweepPositionAt(elapsed / durMs, state.motion));
+    playRaf = requestAnimationFrame(tick);
+  }
+  playRaf = requestAnimationFrame(tick);
+}
+
+playBtn.onclick = () => {
+  if (isBusy) return;
+  if (playing) stopPlayback();
+  else startPlayback();
+};
+
+// Pointer drag on stage
+let dragging = false;
+function updatePosFromEvent(ev) {
+  const rect = stage.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  if (state.mode === 'horizontal') {
+    setPosition((ev.clientY - rect.top) / rect.height);
+  } else {
+    setPosition((ev.clientX - rect.left) / rect.width);
+  }
+}
+
+stage.addEventListener('pointerdown', ev => {
+  if (state.mode === 'side' || isBusy) return;
+  if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+  stopPlayback();
+  dragging = true;
+  stage.classList.add('dragging');
+  try { stage.setPointerCapture(ev.pointerId); } catch {}
+  updatePosFromEvent(ev);
+});
+
+stage.addEventListener('pointermove', ev => {
+  if (!dragging) return;
+  updatePosFromEvent(ev);
+});
+
+function endDrag(ev) {
+  if (!dragging) return;
+  dragging = false;
+  stage.classList.remove('dragging');
+  try { stage.releasePointerCapture(ev.pointerId); } catch {}
+}
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+
+// Accessible keyboard control on slider handle
+sliderHandle.addEventListener('keydown', ev => {
+  if (state.mode === 'side' || isBusy) return;
+  const step = ev.shiftKey ? 0.1 : 0.02;
+  if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') {
+    ev.preventDefault(); stopPlayback(); setPosition(position - step);
+  } else if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') {
+    ev.preventDefault(); stopPlayback(); setPosition(position + step);
+  } else if (ev.key === 'Home') {
+    ev.preventDefault(); stopPlayback(); setPosition(0);
+  } else if (ev.key === 'End') {
+    ev.preventDefault(); stopPlayback(); setPosition(1);
+  }
+});
+
+// Image loading with memory-safe downscaling (protects iOS Safari canvas limits)
+async function decodeImageFile(file) {
+  if (!file || !file.type.startsWith('image/')) throw new Error('not-image');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.setAttribute('src', url);
+    });
+    const natW = img.naturalWidth || img.width;
+    const natH = img.naturalHeight || img.height;
+    const scale = Math.min(1, MAX_PREVIEW_SIDE / Math.max(natW, natH, 1));
+    const w = Math.max(1, Math.round(natW * scale));
+    const h = Math.max(1, Math.round(natH * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    const shortName = (file.name || 'image').replace(/\.[^.]+$/, '').slice(0, 18);
+    return { canvas, width: w, height: h, name: shortName, custom: true };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function applyFiles(files, targetSlot) {
+  const list = [...(files || [])].filter(f => f && f.type.startsWith('image/'));
+  if (!list.length) return;
+  try {
+    if (list.length >= 2) {
+      const [b, a] = await Promise.all([decodeImageFile(list[0]), decodeImageFile(list[1])]);
+      beforeSource = b;
+      afterSource = a;
+    } else {
+      const loaded = await decodeImageFile(list[0]);
+      if (targetSlot === 'after') afterSource = loaded;
+      else beforeSource = loaded;
+    }
+    hasCustomImages = true;
+    lastExportedFile = null;
+    shareBtn.hidden = true;
+    drawThumb(beforeThumb, beforeSource.canvas);
+    drawThumb(afterThumb, afterSource.canvas);
+    updateSourceInfo();
+    renderPreview();
+    showToast(tr('imagesLoaded'));
+  } catch {
+    showToast(tr('imageLoadFailed'), 2400);
+  }
+}
+
+beforeInput.addEventListener('change', () => {
+  applyFiles(beforeInput.files, 'before');
+  beforeInput.value = '';
+});
+afterInput.addEventListener('change', () => {
+  applyFiles(afterInput.files, 'after');
+  afterInput.value = '';
+});
+
+function wireDropTarget(node, slotFn) {
+  node.addEventListener('dragover', ev => {
+    ev.preventDefault();
+    node.classList.add('dragover');
+    if (node === stage) dropOverlay.hidden = false;
+  });
+  node.addEventListener('dragleave', ev => {
+    if (ev.target === node || !node.contains(ev.relatedTarget)) {
+      node.classList.remove('dragover');
+      if (node === stage) dropOverlay.hidden = true;
+    }
+  });
+  node.addEventListener('drop', ev => {
+    ev.preventDefault();
+    node.classList.remove('dragover');
+    if (node === stage) dropOverlay.hidden = true;
+    applyFiles(ev.dataTransfer?.files, slotFn(ev));
+  });
+}
+
+wireDropTarget(beforeCard, () => 'before');
+wireDropTarget(afterCard, () => 'after');
+wireDropTarget(stage, ev => {
+  const rect = stage.getBoundingClientRect();
+  return (ev.clientX - rect.left) < rect.width / 2 ? 'before' : 'after';
+});
+
+// Paste image shortcut
+document.addEventListener('paste', ev => {
+  const files = [...(ev.clipboardData?.files || [])].filter(f => f.type.startsWith('image/'));
+  if (files.length) applyFiles(files, 'before');
+});
+
+// Control bindings
+function syncActiveControls() {
+  for (const btn of document.querySelectorAll('.pill[data-scene]')) {
+    btn.classList.toggle('active', !hasCustomImages && btn.dataset.scene === state.scene);
+  }
+  for (const btn of document.querySelectorAll('#modeGroup .seg')) {
+    btn.classList.toggle('active', btn.dataset.mode === state.mode);
+  }
+  for (const btn of document.querySelectorAll('#motionGroup .seg')) {
+    btn.classList.toggle('active', btn.dataset.motion === state.motion);
+  }
+  for (const btn of document.querySelectorAll('#durationGroup .seg')) {
+    btn.classList.toggle('active', Number(btn.dataset.duration) === state.duration);
+  }
+  aspectSelect.value = state.aspect;
+  fitSelect.value = state.fit;
+  labelsToggle.checked = state.showLabels;
+}
+
+for (const btn of document.querySelectorAll('.pill[data-scene]')) {
+  btn.addEventListener('click', () => {
+    if (isBusy) return;
+    stopPlayback();
+    loadSample(btn.dataset.scene);
+  });
+}
+
+for (const btn of document.querySelectorAll('#modeGroup .seg')) {
+  btn.addEventListener('click', () => {
+    if (isBusy) return;
+    state.mode = btn.dataset.mode;
+    if (state.mode === 'side') stopPlayback();
+    syncActiveControls();
+    renderPreview();
+    savePrefs();
+  });
+}
+
+for (const btn of document.querySelectorAll('#motionGroup .seg')) {
+  btn.addEventListener('click', () => {
+    state.motion = btn.dataset.motion;
+    syncActiveControls();
+    savePrefs();
+  });
+}
+
+for (const btn of document.querySelectorAll('#durationGroup .seg')) {
+  btn.addEventListener('click', () => {
+    state.duration = Number(btn.dataset.duration);
+    syncActiveControls();
+    savePrefs();
+  });
+}
+
+aspectSelect.addEventListener('change', () => {
+  state.aspect = aspectSelect.value;
+  renderPreview();
+  savePrefs();
+});
+
+fitSelect.addEventListener('change', () => {
+  state.fit = fitSelect.value;
+  renderPreview();
+  savePrefs();
+});
+
+labelsToggle.addEventListener('change', () => {
+  state.showLabels = labelsToggle.checked;
+  renderPreview();
+  savePrefs();
+});
+
+swapBtn.addEventListener('click', () => {
+  if (isBusy || !beforeSource || !afterSource) return;
+  const tmp = beforeSource;
+  beforeSource = afterSource;
+  afterSource = tmp;
+  drawThumb(beforeThumb, beforeSource.canvas);
+  drawThumb(afterThumb, afterSource.canvas);
+  updateSourceInfo();
+  renderPreview();
+  showToast(tr('swapped'));
+});
+
+resetBtn.addEventListener('click', () => {
+  if (isBusy) return;
+  stopPlayback();
+  position = 0.5;
+  loadSample(state.scene);
+  showToast(tr('resetDone'));
+});
+
+// Download & share helpers
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  try {
+    const file = new File([blob], filename, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      lastExportedFile = file;
+      shareBtn.hidden = false;
+    }
+  } catch {}
+}
+
+shareBtn.addEventListener('click', async () => {
+  if (!lastExportedFile || !navigator.share) return;
+  try {
+    await navigator.share({ files: [lastExportedFile], title: tr('appTitle') });
+  } catch {}
+});
+
+function setBusy(busy, labelKey = 'rendering') {
+  isBusy = busy;
+  exportCancelled = false;
+  exportActions.hidden = busy;
+  exportProgress.hidden = !busy;
+  if (busy) {
+    progressText.textContent = tr(labelKey);
+    progressPct.textContent = '0%';
+    progressFill.style.width = '0%';
+  }
+}
+
+function updateProgress(fraction) {
+  const pct = Math.max(0, Math.min(100, Math.round(fraction * 100)));
+  progressPct.textContent = `${pct}%`;
+  progressFill.style.width = `${pct}%`;
+}
+
+cancelExportBtn.addEventListener('click', () => {
+  exportCancelled = true;
+  if (activeRecorder && activeRecorder.state === 'recording') {
+    try { activeRecorder.stop(); } catch {}
+  }
+});
+
+// Export PNG (instant, full resolution, zero watermark)
+exportPngBtn.addEventListener('click', () => {
+  if (isBusy) return;
+  const { w, h } = getCanvasSize(MAX_PREVIEW_SIDE);
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = h;
+  drawFrame(out.getContext('2d'), w, h, position, state.mode !== 'side');
+  out.toBlob(blob => {
+    if (!blob) { showToast(tr('exportFailed')); return; }
+    triggerDownload(blob, `before-after-${Date.now()}.png`);
+    showToast(tr('exportedPng'));
+  }, 'image/png');
+});
+
+// Export Animated GIF (pure JS GIF89a, zero external deps, works offline & on iOS Safari)
+exportGifBtn.addEventListener('click', async () => {
+  if (isBusy) return;
+  stopPlayback();
+  setBusy(true, 'encodingGif');
+  try {
+    const { w, h } = getCanvasSize(MAX_GIF_SIDE);
+    const fps = state.duration >= 5 ? 12 : 14;
+    const totalFrames = Math.max(12, Math.round(state.duration * fps));
+    const delayMs = Math.round(1000 / fps);
+
+    const work = document.createElement('canvas');
+    work.width = w;
+    work.height = h;
+    const wctx = work.getContext('2d', { willReadFrequently: true });
+    const encoder = GifEncoder.createGifEncoder(w, h, { loop: 0, dither: true });
+
+    const useModeSide = state.mode === 'side';
+    for (let i = 0; i < totalFrames; i++) {
+      if (exportCancelled) { showToast(tr('exportCancelled')); return; }
+      const pos = useModeSide ? 0.5 : sweepPositionAt(i / Math.max(1, totalFrames - 1), state.motion);
+      drawFrame(wctx, w, h, pos, !useModeSide);
+      const rgba = wctx.getImageData(0, 0, w, h).data;
+      encoder.addFrame(rgba, delayMs);
+      updateProgress((i + 1) / totalFrames);
+      // Yield to keep UI responsive and let user cancel.
+      await new Promise(r => setTimeout(r, 0));
+    }
+
+    const bytes = encoder.finish();
+    const blob = new Blob([bytes], { type: 'image/gif' });
+    triggerDownload(blob, `before-after-${Date.now()}.gif`);
+    showToast(tr('exportedGif'));
+  } catch {
+    showToast(tr('exportFailed'), 2600);
+  } finally {
+    setBusy(false);
+  }
+});
+
+// Export Video (native MediaRecorder MP4/WebM — zero FFmpeg, zero COOP/COEP)
+exportVideoBtn.addEventListener('click', async () => {
+  if (isBusy) return;
+  if (!videoFormat) { showToast(tr('videoUnsupported'), 2600); return; }
+  stopPlayback();
+  setBusy(true, 'recordingVideo');
+
+  const { w, h } = getCanvasSize(Math.min(MAX_VIDEO_SIDE, 960));
+  const work = document.createElement('canvas');
+  work.width = w;
+  work.height = h;
+  const wctx = work.getContext('2d');
+  const fps = 30;
+  const durMs = state.duration * 1000;
+  const useModeSide = state.mode === 'side';
+
+  drawFrame(wctx, w, h, useModeSide ? 0.5 : sweepPositionAt(0, state.motion), !useModeSide);
+
+  let stream;
+  let recorder;
+  try {
+    stream = work.captureStream(fps);
+    const chunks = [];
+    recorder = new MediaRecorder(stream, {
+      mimeType: videoFormat.mime,
+      videoBitsPerSecond: 3200000
+    });
+    activeRecorder = recorder;
+
+    const done = new Promise((resolve, reject) => {
+      recorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+      recorder.onerror = () => reject(new Error('recorder-error'));
+      recorder.onstop = () => resolve(new Blob(chunks, { type: videoFormat.mime.split(';')[0] }));
+    });
+
+    recorder.start(100);
+    const t0 = performance.now();
+
+    await new Promise(resolve => {
+      function step(now) {
+        if (exportCancelled) { resolve(); return; }
+        const elapsed = now - t0;
+        const frac = Math.min(1, elapsed / durMs);
+        drawFrame(wctx, w, h, useModeSide ? 0.5 : sweepPositionAt(frac, state.motion), !useModeSide);
+        updateProgress(frac);
+        if (frac >= 1) resolve();
+        else requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+
+    if (recorder.state === 'recording') recorder.stop();
+    const blob = await done;
+    if (exportCancelled) { showToast(tr('exportCancelled')); return; }
+    if (!blob.size) throw new Error('empty-video');
+    triggerDownload(blob, `before-after-${Date.now()}.${videoFormat.ext}`);
+    showToast(tr('exportedVideo'));
+  } catch {
+    showToast(tr('exportFailed'), 2600);
+  } finally {
+    activeRecorder = null;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    setBusy(false);
+  }
+});
+
+// Boot
+syncActiveControls();
+loadSample(state.scene);
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'before-after-wipe-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
